@@ -1,0 +1,146 @@
+@import url('fonts.css');
+
+/* ====== DESIGN SYSTEM & PALETTE ====== */
+:root {
+  --font-scale: 1;
+
+  --bg-body: #DFE6E9;
+  --bg-stage: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --primary: #0B192C;
+  --primary-tua: #040914;
+  --accent: #007DFC;
+  --accent-tua: #005BB5;
+  --tinta: #334155;
+  --garis: #E2E8F0;
+  --hijau: #10B981;
+  --hijau-tua: #047857;
+  --salah: #EF4444;
+  --kuning: #F1C40F;
+  --biru-muda: #EFF6FF;
+  --bayang: 0 10px 25px -5px rgba(11, 25, 44, 0.1), 0 8px 10px -6px rgba(11, 25, 44, 0.05);
+  --bayang-kecil: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+
+  /* Bento Grid Gradients — sekarang satu keluarga hue biru-navy-ungu,
+    dibedakan lewat rotasi hue & saturasi, bukan lompat warna acak */
+  --bento-belajar-bg: linear-gradient(135deg, #007DFC 0%, #4A58F2 100%);
+  /* biru accent -> indigo */
+  --bento-bermain-bg: linear-gradient(135deg, #4A58F2 0%, #A855F7 100%);
+  /* indigo -> ungu (dekat cover) */
+  --bento-berlatih-bg: linear-gradient(135deg, #0B192C 0%, #1E3A8A 100%);
+  /* navy primary -> biru tua, terkesan "terkunci/serius" */
+
+  --bento-belajar-glow: 0 10px 30px rgba(0, 125, 252, 0.35);
+  --bento-bermain-glow: 0 10px 30px rgba(168, 85, 247, 0.35);
+  --bento-berlatih-glow: 0 10px 30px rgba(11, 25, 44, 0.35);
+
+  --mc-belajar-text: #FFFFFF;
+  --mc-belajar-sub: rgba(255, 255, 255, 0.85);
+  --mc-belajar-icon: #FFFFFF;
+  --mc-belajar-icon-bg: rgba(255, 255, 255, 0.15);
+
+  --mc-bermain-text: #FFFFFF;
+  --mc-bermain-sub: rgba(255, 255, 255, 0.85);
+  --mc-bermain-icon: #FFFFFF;
+  --mc-bermain-icon-bg: rgba(255, 255, 255, 0.15);
+
+  --mc-berlatih-text: #FFFFFF;
+  --mc-berlatih-sub: rgba(255, 255, 255, 0.75);
+  --mc-berlatih-icon: #FFFFFF;
+  --mc-berlatih-icon-bg: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode {
+  --bg-body: #05070C;
+  --bg-stage: #0D111A;
+  --bg-card: #151B26;
+  --tinta: #E2E8F0;
+  --garis: #222C3C;
+  --biru-muda: #151B26;
+  --primary: #38BDF8;
+  --primary-tua: #60A5FA;
+  --accent: #007DFC;
+  --accent-tua: #3b82f6;
+  --kuning: #FBBF24;
+  --bayang: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  --bayang-kecil: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+
+  /* Dark mode: gradient sedikit di-mute biar tidak terlalu neon di atas bg gelap */
+  --bento-belajar-bg: linear-gradient(135deg, #0EA5E9 0%, #3B4FE0 100%);
+  --bento-bermain-bg: linear-gradient(135deg, #4A58F2 0%, #9333EA 100%);
+  --bento-berlatih-bg: linear-gradient(135deg, #1E293B 0%, #2C4A8C 100%);
+
+  --mc-belajar-text: #FFFFFF;
+  --mc-belajar-sub: rgba(255, 255, 255, 0.85);
+  --mc-belajar-icon: #FFFFFF;
+  --mc-belajar-icon-bg: rgba(255, 255, 255, 0.15);
+
+  --mc-bermain-text: #FFFFFF;
+  --mc-bermain-sub: rgba(255, 255, 255, 0.85);
+  --mc-bermain-icon: #FFFFFF;
+  --mc-bermain-icon-bg: rgba(255, 255, 255, 0.15);
+
+  --mc-berlatih-text: #FFFFFF;
+  --mc-berlatih-sub: rgba(255, 255, 255, 0.85);
+  --mc-berlatih-icon: #FFFFFF;
+  --mc-berlatih-icon-bg: rgba(255, 255, 255, 0.15);
+}
+
+/* Custom styles for locked menu cards */
+.menu-card.locked {
+  position: relative;
+  cursor: not-allowed !important;
+  background: var(--garis) !important;
+  border-color: var(--garis) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 0.65;
+  filter: grayscale(1) !important;
+}
+
+.menu-card.locked:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.menu-card.locked:active {
+  transform: none !important;
+}
+
+.lock-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 32px;
+  height: 32px;
+  background: var(--primary);
+  color: var(--bg-card);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: var(--bayang-kecil);
+  z-index: 5;
+}
+
+/* Custom styles for Ketentuan Ujian rules screen */
+#scr-berlatih-ketentuan .content {
+  overflow-y: auto;
+}
+
+.ketentuan-box {
+  animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Sorting (Pengurutan)</title>
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-log: #f1f5f9;
+      --border: #e2e8f0;
+      --tinta: #1e293b;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --error: #ef4444;
+      --garis: var(--border);
+
+      /* Log Colors */
+      --border-log: #e2e8f0;
+      --text-log-default: #334155;
+      --text-log-checking: #64748b;
+      --text-log-start: #2563eb;
+      --text-log-match-no: #dc2626;
+      --text-log-match-yes: #16a34a;
+      --text-log-success: #16a34a;
+      --text-log-fail: #dc2626;
+      --text-log-question: #d97706;
+    }
+
+    body.dark-mode {
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --bg-app: #0b0f19;
+      --bg-card: #151f32;
+      --bg-log: #030712;
+      --border: #223049;
+      --tinta: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --error: #f87171;
+      --garis: var(--border);
+
+      /* Log Colors */
+      --border-log: #1e293b;
+      --text-log-default: #f1f5f9;
+      --text-log-checking: #94a3b8;
+      --text-log-start: #60a5fa;
+      --text-log-match-no: #f87171;
+      --text-log-match-yes: #10b981;
+      --text-log-success: #10b981;
+      --text-log-fail: #f87171;
+      --text-log-question: #f59e0b;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-app);
+      color: var(--tinta);
+      transition: background 0.3s, color 0.3s;
+      box-sizing: border-box;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    body.embedded {
+      padding: 16px 20px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 20px);
+      gap: 10px;
+      box-sizing: border-box;
+    }
+
+    body.embedded .app-container {
+      height: calc(100vh - 32px);
+      max-width: 100%;
+    }
+
+    /* Top Control Bar */
+    .control-panel {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 16px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .control-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(15px * var(--font-scale, 1));
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .speed-controls {
+      position: absolute;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-control {
+      background: var(--bg-card);
+      color: var(--tinta);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: calc(11px * var(--font-scale, 1));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-control:hover {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: var(--primary);
+    }
+
+    body.dark-mode .btn-control:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #speed-pause.active {
+      background: #ef4444;
+      color: white;
+      border-color: #ef4444;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+    }
+
+    .speed-picker-container {
+      position: relative;
+    }
+
+    .speed-dropdown-float {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 140px;
+    }
+
+    .speed-dropdown-float.show {
+      display: flex;
+    }
+
+    .speed-dropdown-title {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+      margin: 6px 0 2px 0;
+    }
+
+    #speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #speed-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    #speed-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #speed-slider::-moz-range-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .speed-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Simulation Layout Grid: 2 Columns */
+    .simulation-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Column Styles */
+    .column {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+      transition: all 0.3s ease;
+    }
+
+    .column-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.01);
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .column-header {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .column-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(13px * var(--font-scale, 1));
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      color: var(--tinta);
+    }
+
+    .column-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      min-height: 0;
+    }
+
+    /* Left Area vertical split */
+    .left-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      flex: 1;
+    }
+
+    /* Fixed Height for horizontal file grid */
+    .file-manager-column {
+      height: 200px;
+      flex-shrink: 0;
+    }
+
+    /* Log Panel Area takes remaining space */
+    .log-column {
+      background: var(--bg-log);
+      border-color: var(--border-log);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .log-column .column-header {
+      border-bottom-color: var(--border-log);
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    body.dark-mode .log-column .column-header {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .log-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      gap: 6px;
+      padding: 2px;
+    }
+
+    .log-placeholder {
+      color: var(--text-muted);
+      font-size: calc(11px * var(--font-scale, 1));
+      text-align: center;
+      margin: auto 0;
+      padding: 15px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: calc(11px * var(--font-scale, 1));
+      line-height: 1.35;
+      color: var(--text-log-default);
+      animation: logFadeIn 0.2s ease-out;
+    }
+
+    @keyframes logFadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-badge {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 3px;
+      min-width: 50px;
+      text-align: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge-start { background: #3b82f6; color: white; }
+    .badge-checking { background: #475569; color: white; }
+    .badge-question { background: #f59e0b; color: white; }
+    .badge-match-yes { background: #10b981; color: white; }
+    .badge-match-no { background: #ef4444; color: white; }
+    .badge-success { background: #10b981; color: white; box-shadow: 0 0 6px rgba(16, 185, 129, 0.3); }
+
+    .log-start .log-text { color: var(--text-log-start); font-weight: bold; }
+    .log-checking .log-text { color: var(--text-log-checking); }
+    .log-question .log-text { color: var(--text-log-question); }
+    .log-match-yes .log-text { color: var(--text-log-match-yes); font-weight: bold; }
+    .log-match-no .log-text { color: var(--text-log-match-no); }
+    .log-success .log-text { color: var(--text-log-success); font-weight: bold; }
+
+    .log-time {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+      margin-left: auto;
+      flex-shrink: 0;
+      font-family: monospace;
+    }
+
+    /* 5-Column horizontal grid of files */
+    .file-manager-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Square card layout for each file */
+    .file-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 8px;
+      height: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .file-item.comparing {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+      z-index: 10;
+    }
+
+    .file-item.swapping {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.08);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+      z-index: 10;
+    }
+
+    .file-item.sorted {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .file-index {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    body.dark-mode .file-index {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .file-icon-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px; /* leaves room for index badge */
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .file-icon-wrapper {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .icon-svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .file-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .file-name {
+      font-size: calc(11px * var(--font-scale, 1));
+      font-weight: 600;
+      color: var(--tinta);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+      text-align: center;
+    }
+
+    .file-date {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .file-size {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    /* Key highlighters styled with the primary color */
+    .highlight-meta {
+      color: var(--primary) !important;
+      font-weight: 700 !important;
+    }
+
+    /* Action & Controls Styling */
+    .control-column {
+      flex-shrink: 0;
+    }
+
+    .btn-action-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: calc(12px * var(--font-scale, 1));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      width: 100%;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-action-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-action-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-action-secondary {
+      background: var(--bg-log);
+      color: var(--tinta);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: calc(12px * var(--font-scale, 1));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      width: 100%;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-action-secondary:hover:not(:disabled) {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark-mode .btn-action-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-action-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-action-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: calc(12px * var(--font-scale, 1));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      width: 100%;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-action-outline:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    body.dark-mode .btn-action-outline:hover:not(:disabled) {
+      background: rgba(96, 165, 250, 0.05);
+    }
+
+    .btn-action-outline:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .control-buttons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-sort {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 2px;
+      transition: all 0.2s ease;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .btn-sort:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.03);
+      transform: translateY(-1px);
+    }
+
+    body.dark-mode .btn-sort:hover:not(:disabled) {
+      background: rgba(96, 165, 250, 0.03);
+    }
+
+    .btn-sort.active {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-sort.active .btn-sort-title {
+      color: white !important;
+    }
+
+    .btn-sort.active .btn-sort-sub {
+      color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .btn-sort-title {
+      font-size: calc(11px * var(--font-scale, 1));
+      font-weight: 700;
+      color: var(--tinta);
+    }
+
+    .btn-sort-sub {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+    }
+
+    .btn-sort:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Explanation Area */
+    .explanation-card {
+      background: rgba(37, 99, 235, 0.02);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    body.dark-mode .explanation-card {
+      background: rgba(96, 165, 250, 0.02);
+    }
+
+    .explanation-title {
+      font-size: calc(11px * var(--font-scale, 1));
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .explanation-text {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      line-height: 1.4;
+      color: var(--text-muted);
+      margin: 0 0 6px 0;
+    }
+
+    .explanation-text:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Shaking effect */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.3s ease;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      body {
+        overflow-y: auto;
+        height: auto;
+      }
+      .app-container {
+        height: auto;
+      }
+      .simulation-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 12px;
+      }
+      .left-container {
+        height: auto;
+      }
+      .column {
+        height: auto;
+        max-height: none;
+      }
+      .file-manager-column {
+        height: 200px;
+      }
+      .log-column {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Speed Control Bar -->
+    <div class="control-panel">
+      <div class="control-title">
+        <span>🔄</span>
+        <span>Simulasi Bubble Sort (File Manager)</span>
+      </div>
+      
+      <div class="speed-controls">
+        <!-- Pause Button -->
+        <button class="btn-control" id="speed-pause" onclick="togglePause()" title="Pause/Resume">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M6 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm4 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>
+          </svg>
+        </button>
+        
+        <!-- Speed Picker Dropdown -->
+        <div class="speed-picker-container">
+          <button class="btn-control" id="btn-speed-picker" onclick="toggleSpeedDropdown(event)" title="Atur Kecepatan">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.914.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/>
+              <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/>
+            </svg>
+            <span id="current-speed-label">1.0x</span>
+          </button>
+          
+          <div class="speed-dropdown-float" id="speed-dropdown-float">
+            <div class="speed-dropdown-title">Kecepatan: <span id="slider-speed-val">1.0x</span></div>
+            <input type="range" id="speed-slider" min="1" max="3" step="1" value="2" oninput="handleSliderChange(this.value)">
+            <div class="speed-ticks">
+              <span>0.5x</span>
+              <span>1.0x</span>
+              <span>2.0x</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 Columns Grid -->
+    <div class="simulation-grid">
+      
+      <!-- Left Column Split -->
+      <div class="left-container">
+        
+        <!-- Top Left: File Manager (5 Columns Horizontal Grid) -->
+        <div class="column file-manager-column">
+          <div class="column-header">
+            <h2>📁 Daftar File</h2>
+          </div>
+          <div class="column-content" style="padding: 12px; height: 100%;">
+            <!-- 5-Column CSS Grid of Files -->
+            <div class="file-manager-container" id="phone-file-list">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Left: Log Area -->
+        <div class="column log-column">
+          <div class="column-header">
+            <h2>📜 Log Proses Sorting</h2>
+          </div>
+          <div class="column-content">
+            <div id="log-container" class="log-container">
+              <div class="log-placeholder">
+                Pilih salah satu kriteria pengurutan di panel kanan untuk memulai simulasi Bubble Sort.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Control Panel -->
+      <div class="column control-column">
+        <div class="column-header">
+          <h2>⚙️ Panel Kontrol</h2>
+        </div>
+        <div class="column-content" style="gap: 12px;">
+
+          <!-- Sort Actions List -->
+          <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-size: max(11px, calc(11px * var(--font-scale, 1))); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">
+              Kriteria Pengurutan (Bubble Sort)
+            </div>
+            
+            <div class="control-buttons-grid">
+              <!-- Alphabetical -->
+              <button class="btn-sort" id="btn-name-asc" onclick="selectCriteria('name', 'asc', 'btn-name-asc')">
+                <span class="btn-sort-title">Abjad A-Z</span>
+                <span class="btn-sort-sub">Nama Ascending</span>
+              </button>
+              <button class="btn-sort" id="btn-name-desc" onclick="selectCriteria('name', 'desc', 'btn-name-desc')">
+                <span class="btn-sort-title">Abjad Z-A</span>
+                <span class="btn-sort-sub">Nama Descending</span>
+              </button>
+              
+              <!-- Sizes -->
+              <button class="btn-sort" id="btn-size-desc" onclick="selectCriteria('size', 'desc', 'btn-size-desc')">
+                <span class="btn-sort-title">Ukuran Terbesar</span>
+                <span class="btn-sort-sub">Size Descending</span>
+              </button>
+              <button class="btn-sort" id="btn-size-asc" onclick="selectCriteria('size', 'asc', 'btn-size-asc')">
+                <span class="btn-sort-title">Ukuran Terkecil</span>
+                <span class="btn-sort-sub">Size Ascending</span>
+              </button>
+              
+              <!-- Dates -->
+              <button class="btn-sort" id="btn-date-desc" onclick="selectCriteria('date', 'desc', 'btn-date-desc')">
+                <span class="btn-sort-title">Tanggal Terbaru</span>
+                <span class="btn-sort-sub">Date Descending</span>
+              </button>
+              <button class="btn-sort" id="btn-date-asc" onclick="selectCriteria('date', 'asc', 'btn-date-asc')">
+                <span class="btn-sort-title">Tanggal Terlama</span>
+                <span class="btn-sort-sub">Date Ascending</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Actions & Shuffling -->
+          <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+            <div style="display: flex; gap: 8px;">
+              <!-- Mulai Button (Primary) -->
+              <button class="btn-action-primary" id="btn-start" onclick="startSorting()">
+                <span>▶</span>
+                <span>Mulai</span>
+              </button>
+              
+              <!-- Reset Button -->
+              <button class="btn-action-secondary" id="btn-reset" onclick="resetSorting()">
+                <span>🔄</span>
+                <span>Reset</span>
+              </button>
+            </div>
+            
+            <!-- Acak Urutan File Button (Below Mulai & Reset) -->
+            <button class="btn-action-outline" id="btn-shuffle" onclick="shuffleFiles()">
+              <span>🎲</span>
+              <span>Acak Urutan File</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Default 5 files metadata
+    const defaultFiles = [
+      { 
+        id: 1, 
+        name: "Modul_Belajar.pdf", 
+        size: 15400000, 
+        sizeStr: "15.4 MB", 
+        date: "2026-06-12", 
+        dateStr: "12 Jun 2026", 
+        icon: "pdf",
+        isSorted: false 
+      },
+      { 
+        id: 2, 
+        name: "Tugas_Akhir.docx", 
+        size: 4800000, 
+        sizeStr: "4.8 MB", 
+        date: "2026-06-25", 
+        dateStr: "25 Jun 2026", 
+        icon: "doc",
+        isSorted: false 
+      },
+      { 
+        id: 3, 
+        name: "Video_Tutorial.mp4", 
+        size: 112500000, 
+        sizeStr: "112.5 MB", 
+        date: "2026-07-02", 
+        dateStr: "02 Jul 2026", 
+        icon: "video",
+        isSorted: false 
+      },
+      { 
+        id: 4, 
+        name: "Foto_Profil.jpg", 
+        size: 2100000, 
+        sizeStr: "2.1 MB", 
+        date: "2026-05-30", 
+        dateStr: "30 Mei 2026", 
+        icon: "image",
+        isSorted: false 
+      },
+      { 
+        id: 5, 
+        name: "Backup_Data.zip", 
+        size: 250800000, 
+        sizeStr: "250.8 MB", 
+        date: "2026-06-18", 
+        dateStr: "18 Jun 2026", 
+        icon: "zip",
+        isSorted: false 
+      }
+    ];
+
+    let filesData = [];
+    let savedFilesData = []; // baseline data for resets
+    
+    let selectedCriteria = null;
+    let selectedOrder = null;
+
+    let isSorting = false;
+    let currentSpeed = 1.0;
+    let isPaused = false;
+    let sortId = 0;
+    let activeSortId = 0;
+    let activeCriteria = null;
+    let activeButtonId = null;
+    
+    let totalSimulatedTime = 0;
+
+    // Safe sounds & parent confetti triggers wrapped in try-catch
+    function playSound(name) {
+      try {
+        if (window.parent && typeof window.parent.play === 'function') {
+          window.parent.play(name);
+        }
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      try {
+        if (window.parent && typeof window.parent.showConfetti === 'function') {
+          window.parent.showConfetti();
+        }
+      } catch (e) {}
+    }
+
+    // HTML escape utility
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Synchronize parent class theme
+    function updateTheme() {
+      try {
+        if (window.parent && window.parent.document && window.parent.document.body) {
+          const isDark = window.parent.document.body.classList.contains('dark-mode');
+          if (isDark) document.body.classList.add('dark-mode');
+          else document.body.classList.remove('dark-mode');
+        }
+      } catch (e) {}
+    }
+    updateTheme();
+    setInterval(updateTheme, 1000);
+
+    // Render list of files in manager as square grid cards
+    function renderFiles() {
+      const container = document.getElementById('phone-file-list');
+      if (!container) return;
+
+      container.innerHTML = filesData.map((file, idx) => {
+        let classes = ['file-item'];
+        if (file.isSorted) classes.push('sorted');
+
+        // Determine if meta fields should be highlighted in primary color
+        let nameClass = '';
+        let sizeClass = '';
+        let dateClass = '';
+
+        if (activeCriteria === 'name') nameClass = 'highlight-meta';
+        else if (activeCriteria === 'size') sizeClass = 'highlight-meta';
+        else if (activeCriteria === 'date') dateClass = 'highlight-meta';
+
+        // Select file icon SVG based on type
+        let iconSvg = '';
+        switch(file.icon) {
+          case 'pdf':
+            iconSvg = `
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ef4444;">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            `;
+            break;
+          case 'doc':
+            iconSvg = `
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #3b82f6;">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+                <line x1="9" y1="11" x2="11" y2="11"></line>
+                <line x1="9" y1="19" x2="13" y2="19"></line>
+              </svg>
+            `;
+            break;
+          case 'video':
+            iconSvg = `
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #8b5cf6;">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            `;
+            break;
+          case 'image':
+            iconSvg = `
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #10b981;">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            `;
+            break;
+          case 'zip':
+            iconSvg = `
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #f59e0b;">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                <line x1="12" y1="11" x2="12" y2="17"></line>
+                <line x1="10" y1="14" x2="14" y2="14"></line>
+              </svg>
+            `;
+            break;
+        }
+
+        return `
+          <div class="${classes.join(' ')}" id="file-item-${idx}">
+            <span class="file-index">${idx}</span>
+            <div class="file-icon-wrapper">
+              ${iconSvg}
+            </div>
+            <div class="file-info">
+              <p class="file-name ${nameClass}" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
+              <span class="file-date ${dateClass}">${file.dateStr}</span>
+            </div>
+            <div class="file-size ${sizeClass}">
+              ${file.sizeStr}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Shuffle Files logic (without triggering sounds during onload init)
+    function shuffleFiles(silent = false) {
+      // Abort any ongoing sorting
+      activeSortId = ++sortId;
+      isSorting = false;
+      document.body.classList.remove('sorting');
+
+      // Reset file sorting states
+      defaultFiles.forEach(f => f.isSorted = false);
+
+      // Perform shuffle
+      let arr = [...defaultFiles];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const r = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[r]] = [arr[r], arr[i]];
+      }
+
+      filesData = arr;
+      savedFilesData = [...arr]; // baseline backup
+      
+      if (selectedCriteria) {
+        activeCriteria = selectedCriteria;
+      } else {
+        activeCriteria = null;
+        activeButtonId = null;
+      }
+
+      updateButtonsState();
+      renderFiles();
+
+      // Reset logs to initial placeholder
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = '';
+      if (selectedCriteria) {
+        let criteriaLabel = '';
+        let orderLabel = selectedOrder === 'asc' ? 'Ascending' : 'Descending';
+        if (selectedCriteria === 'name') criteriaLabel = 'abjad';
+        else if (selectedCriteria === 'size') criteriaLabel = 'ukuran';
+        else if (selectedCriteria === 'date') criteriaLabel = 'tanggal';
+        writeLog(`File diacak. Kriteria aktif: ${criteriaLabel} secara ${orderLabel}.`, 'start');
+      } else {
+        logContainer.innerHTML = `
+          <div class="log-placeholder">
+            Pilih salah satu kriteria pengurutan di panel kanan untuk memulai simulasi Bubble Sort.
+          </div>
+        `;
+      }
+      if (!silent) {
+        playSound('klik');
+      }
+    }
+
+    // Log terminal helper
+    function writeLog(text, type) {
+      const container = document.getElementById('log-container');
+      const placeholder = container.querySelector('.log-placeholder');
+      
+      if (placeholder) {
+        placeholder.remove();
+      }
+      
+      const entry = document.createElement('div');
+      
+      let badgeClass = '';
+      let textClass = '';
+      let badgeText = '';
+
+      switch(type) {
+        case 'start':
+          badgeClass = 'badge-start';
+          textClass = 'log-start';
+          badgeText = 'mulai';
+          break;
+        case 'compare':
+          badgeClass = 'badge-checking';
+          textClass = 'log-checking';
+          badgeText = 'banding';
+          break;
+        case 'swap':
+          badgeClass = 'badge-match-no';
+          textClass = 'log-match-no';
+          badgeText = 'tukar';
+          break;
+        case 'keep':
+          badgeClass = 'badge-match-yes';
+          textClass = 'log-match-yes';
+          badgeText = 'tetap';
+          break;
+        case 'lock':
+          badgeClass = 'badge-question';
+          textClass = 'log-question';
+          badgeText = 'kunci';
+          break;
+        case 'success':
+          badgeClass = 'badge-success';
+          textClass = 'log-success';
+          badgeText = 'sukses';
+          break;
+      }
+      
+      entry.className = `log-entry ${textClass}`;
+
+      // Plausible simulated duration in microseconds
+      let duration = 0;
+      switch(type) {
+        case 'start':
+          duration = Math.floor(Math.random() * 10) + 20;
+          break;
+        case 'compare':
+          duration = Math.floor(Math.random() * 4) + 6;
+          break;
+        case 'swap':
+          duration = Math.floor(Math.random() * 8) + 12;
+          break;
+        case 'keep':
+          duration = Math.floor(Math.random() * 3) + 3;
+          break;
+        case 'lock':
+          duration = Math.floor(Math.random() * 5) + 8;
+          break;
+        case 'success':
+          duration = Math.floor(Math.random() * 15) + 30;
+          break;
+      }
+      
+      totalSimulatedTime += duration;
+      const timeStr = `+${duration} μs`;
+      
+      entry.innerHTML = `
+        <span class="log-badge ${badgeClass}">${badgeText}</span>
+        <span class="log-text">${escapeHtml(text)}</span>
+        <span class="log-time">${timeStr}</span>
+      `;
+      
+      container.prepend(entry);
+      container.scrollTop = 0;
+    }
+
+    // Visual helper to highlight files
+    function highlightFileItems(indices, state) {
+      for (let idx = 0; idx < filesData.length; idx++) {
+        const el = document.getElementById(`file-item-${idx}`);
+        if (el) {
+          el.classList.remove('comparing', 'swapping');
+          if (filesData[idx].isSorted) {
+            el.classList.add('sorted');
+          }
+        }
+      }
+      
+      if (indices && state) {
+        indices.forEach(idx => {
+          const el = document.getElementById(`file-item-${idx}`);
+          if (el) {
+            el.classList.add(state);
+          }
+        });
+      }
+    }
+
+    // Horizontal Swap Position Animation
+    async function animateSwap(j) {
+      const elA = document.getElementById(`file-item-${j}`);
+      const elB = document.getElementById(`file-item-${j+1}`);
+      if (!elA || !elB) return;
+
+      // Calculate distance between elements horizontally
+      const rectA = elA.getBoundingClientRect();
+      const rectB = elB.getBoundingClientRect();
+      const dx = rectB.left - rectA.left;
+
+      // Apply transition properties
+      elA.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+      elB.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+
+      // Trigger reflow to commit transition style
+      elA.offsetHeight;
+      elB.offsetHeight;
+
+      // Apply translation horizontally
+      elA.style.transform = `translateX(${dx}px)`;
+      elB.style.transform = `translateX(${-dx}px)`;
+
+      // Wait for the animation to complete
+      await new Promise(resolve => setTimeout(resolve, 400));
+
+      // Reset transition and transform styles
+      elA.style.transition = '';
+      elB.style.transition = '';
+      elA.style.transform = '';
+      elB.style.transform = '';
+    }
+
+    // Speed adjustment handlers
+    function setSpeed(speedVal) {
+      currentSpeed = speedVal;
+      isPaused = false;
+      updateSpeedUI();
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      updateSpeedUI();
+      playSound('klik');
+    }
+
+    function updateSpeedUI() {
+      const pauseBtn = document.getElementById('speed-pause');
+      if (isPaused) {
+        pauseBtn.classList.add('active');
+      } else {
+        pauseBtn.classList.remove('active');
+      }
+
+      const slider = document.getElementById('speed-slider');
+      const label = document.getElementById('current-speed-label');
+      const sliderVal = document.getElementById('slider-speed-val');
+      
+      let sliderNumVal = 2;
+      if (currentSpeed === 0.5) sliderNumVal = 1;
+      else if (currentSpeed === 1.0) sliderNumVal = 2;
+      else if (currentSpeed === 2.0) sliderNumVal = 3;
+
+      if (slider) slider.value = sliderNumVal;
+      if (label) label.textContent = `${currentSpeed.toFixed(1)}x`;
+      if (sliderVal) sliderVal.textContent = `${currentSpeed.toFixed(1)}x`;
+    }
+
+    function handleSliderChange(val) {
+      let speed = 1.0;
+      if (val === '1') speed = 0.5;
+      else if (val === '2') speed = 1.0;
+      else if (val === '3') speed = 2.0;
+      
+      setSpeed(speed);
+      playSound('klik');
+    }
+
+    function toggleSpeedDropdown(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('speed-dropdown-float');
+      dropdown.classList.toggle('show');
+      playSound('klik');
+    }
+
+    // Close speed dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+      const container = document.querySelector('.speed-picker-container');
+      if (container && !container.contains(e.target)) {
+        const dropdown = document.getElementById('speed-dropdown-float');
+        if (dropdown) dropdown.classList.remove('show');
+      }
+    });
+
+    // Delayed loop step that supports cancel and speed change/pause
+    async function waitStep() {
+      let elapsed = 0;
+      const pollInterval = 50; 
+      
+      while (true) {
+        if (sortId !== activeSortId) {
+          throw new Error("Cancelled");
+        }
+        
+        if (!isPaused) {
+          const stepDelay = 1000 / currentSpeed;
+          if (elapsed >= stepDelay) {
+            break;
+          }
+          elapsed += pollInterval;
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, pollInterval));
+      }
+    }
+
+    // Update buttons disabled status based on state
+    function updateButtonsState() {
+      // Disable criteria selection buttons during active sort
+      const criteriaButtons = document.querySelectorAll('.btn-sort');
+      criteriaButtons.forEach(btn => {
+        btn.disabled = isSorting;
+        if (btn.id === activeButtonId) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const btnStart = document.getElementById('btn-start');
+      const btnShuffle = document.getElementById('btn-shuffle');
+      const btnReset = document.getElementById('btn-reset');
+
+      if (btnStart) btnStart.disabled = isSorting || !selectedCriteria;
+      if (btnShuffle) btnShuffle.disabled = isSorting;
+      if (btnReset) btnReset.disabled = false; // Always clickable to abort & restore
+    }
+
+    // Select active criteria
+    function selectCriteria(criteria, order, btnId) {
+      if (isSorting) {
+        // Abort running sort first
+        activeSortId = ++sortId;
+        isSorting = false;
+        document.body.classList.remove('sorting');
+      }
+
+      selectedCriteria = criteria;
+      selectedOrder = order;
+      activeButtonId = btnId;
+      activeCriteria = criteria;
+      
+      // Reset isSorted flags from previous runs for a fresh start
+      filesData.forEach(f => f.isSorted = false);
+      renderFiles();
+      updateButtonsState();
+
+      // Reset logs
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = '';
+      
+      let criteriaLabel = '';
+      let orderLabel = order === 'asc' ? 'Ascending' : 'Descending';
+      if (criteria === 'name') criteriaLabel = 'abjad';
+      else if (criteria === 'size') criteriaLabel = 'ukuran';
+      else if (criteria === 'date') criteriaLabel = 'tanggal';
+      
+      writeLog(`Kriteria dipilih: ${criteriaLabel} secara ${orderLabel}. Tekan 'Mulai' untuk mengurutkan.`, 'start');
+      playSound('klik');
+    }
+
+    // Start Sorting Trigger
+    async function startSorting() {
+      if (isSorting) return; 
+
+      if (!selectedCriteria) {
+        // Shake the criteria grid to highlight selection needed
+        const grid = document.querySelector('.control-buttons-grid');
+        grid.classList.add('shake');
+        setTimeout(() => grid.classList.remove('shake'), 400);
+        playSound('salah');
+        return;
+      }
+
+      // Save baseline configuration so Reset can bring it back
+      savedFilesData = filesData.map(f => ({...f, isSorted: false}));
+
+      runBubbleSort(selectedCriteria, selectedOrder);
+    }
+
+    // Reset Sorting Trigger
+    function resetSorting() {
+      // Cancel active sort
+      activeSortId = ++sortId;
+      isSorting = false;
+      document.body.classList.remove('sorting');
+
+      // Restore starting order
+      filesData = savedFilesData.map(f => ({...f, isSorted: false}));
+      activeCriteria = selectedCriteria; // retain current metadata highlight
+      
+      renderFiles();
+      updateButtonsState();
+
+      // Reset logs
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = '';
+      
+      if (selectedCriteria) {
+        let criteriaLabel = '';
+        let orderLabel = selectedOrder === 'asc' ? 'Ascending' : 'Descending';
+        if (selectedCriteria === 'name') criteriaLabel = 'abjad';
+        else if (selectedCriteria === 'size') criteriaLabel = 'ukuran';
+        else if (selectedCriteria === 'date') criteriaLabel = 'tanggal';
+        writeLog(`Simulasi di-reset. Kriteria aktif: ${criteriaLabel} secara ${orderLabel}.`, 'start');
+      } else {
+        logContainer.innerHTML = `
+          <div class="log-placeholder">
+            Pilih salah satu kriteria pengurutan di panel kanan untuk memulai simulasi Bubble Sort.
+          </div>
+        `;
+      }
+      
+      playSound('klik');
+    }
+
+    // Main Bubble Sort Simulation Loop
+    async function runBubbleSort(criteria, order) {
+      const mySortId = ++sortId;
+      activeSortId = mySortId;
+      
+      isSorting = true;
+      document.body.classList.add('sorting');
+      updateButtonsState();
+
+      totalSimulatedTime = 0;
+
+      // Clear isSorted states from previous runs
+      filesData.forEach(f => f.isSorted = false);
+      activeCriteria = criteria;
+      renderFiles();
+
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = '';
+
+      let criteriaLabel = '';
+      let orderLabel = order === 'asc' ? 'Ascending' : 'Descending';
+      if (criteria === 'name') criteriaLabel = 'abjad';
+      else if (criteria === 'size') criteriaLabel = 'ukuran';
+      else if (criteria === 'date') criteriaLabel = 'tanggal';
+
+      // Log: Start message
+      writeLog(`Pengurutan berdasarkan ${criteriaLabel} secara ${orderLabel}`, 'start');
+      playSound('klik');
+      await waitStep();
+
+      try {
+        let arr = [...filesData];
+        let n = arr.length;
+
+        for (let i = 0; i < n - 1; i++) {
+          for (let j = 0; j < n - i - 1; j++) {
+            // Highlight elements being compared
+            highlightFileItems([j, j+1], 'comparing');
+
+            let valA = arr[j][criteria];
+            let valB = arr[j+1][criteria];
+
+            // Human readable representations for comparison in log
+            let dispA = arr[j][criteria + 'Str'] || arr[j][criteria];
+            let dispB = arr[j+1][criteria + 'Str'] || arr[j+1][criteria];
+            
+            if (criteria === 'name') {
+              dispA = `"${arr[j].name}"`;
+              dispB = `"${arr[j+1].name}"`;
+            }
+
+            writeLog(`Bandingkan file ${dispA} dengan ${dispB}`, 'compare');
+            playSound('klik');
+            await waitStep();
+
+            // Determine if a swap is required
+            let shouldSwap = false;
+            if (order === 'asc') {
+              shouldSwap = valA > valB;
+            } else {
+              shouldSwap = valA < valB;
+            }
+
+            if (shouldSwap) {
+              // Highlight swapping state
+              highlightFileItems([j, j+1], 'swapping');
+              writeLog(`Tukar: posisi file "${arr[j].name}" dan "${arr[j+1].name}" bertukar`, 'swap');
+              playSound('klik');
+              
+              // Run swap animation
+              await animateSwap(j);
+
+              // Double check if cancelled during animation
+              if (sortId !== mySortId) return;
+
+              // Swap elements
+              let temp = arr[j];
+              arr[j] = arr[j+1];
+              arr[j+1] = temp;
+              
+              filesData = [...arr];
+              renderFiles();
+              
+              // Maintain swapping highlight briefly
+              highlightFileItems([j, j+1], 'swapping');
+              await waitStep();
+            } else {
+              writeLog(`Tetap: urutan sudah benar`, 'keep');
+              await waitStep();
+            }
+
+            // Reset highlights
+            highlightFileItems([j, j+1], null);
+          }
+
+          // Lock element at sorted index
+          const sortedIdx = n - i - 1;
+          arr[sortedIdx].isSorted = true;
+          filesData = [...arr];
+          renderFiles();
+          
+          writeLog(`File "${arr[sortedIdx].name}" di posisi ${sortedIdx} selesai diurutkan`, 'lock');
+          playSound('klik');
+          await waitStep();
+        }
+
+        // The remaining first element is sorted too
+        arr[0].isSorted = true;
+        filesData = [...arr];
+        renderFiles();
+
+        isSorting = false;
+        document.body.classList.remove('sorting');
+        updateButtonsState();
+        
+        writeLog(`Selesai! Seluruh file telah terurut secara ${orderLabel}.`, 'success');
+        playSound('benar');
+        triggerConfetti();
+
+      } catch (error) {
+        if (error.message !== "Cancelled") {
+          console.error(error);
+        }
+      }
+    }
+
+    // Initialize simulation silently on load
+    shuffleFiles(true);
+  </script>
+</body>
+</html>

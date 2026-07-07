@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Struktur Data & Algoritma — MPI</title>
+
+  <link rel="stylesheet" href="asset/css/theme.css">
+  <link rel="stylesheet" href="asset/css/style.css">
+  <link rel="stylesheet" href="asset/icons/bootstrap-icons.css">
+
+  <!-- Pengaturan Modular (dimuat berurutan) -->
+  <script src="asset/js/config/cover.js"></script>
+  <script src="asset/js/config/menu.js"></script>
+  <script src="asset/js/config/info.js"></script>
+  <script src="asset/js/config/profil.js"></script>
+  <script src="asset/js/config/referensi.js"></script>
+  <script src="asset/js/config/belajar.js"></script>
+  <script id="config-bermain-script" src="asset/js/config/bermain.js"></script>
+  <script src="asset/js/config/accessibility.js"></script>
+  <script src="asset/js/config/berlatih.js"></script>
+  <script src="asset/js/bridge.js"></script>
+
+
+  <!-- Library Unduh PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Landscape prompt overlay for mobile -->
+  <div id="landscape-prompt">
+    <div class="prompt-box">
+      <div class="rotate-icon">📱🔄</div>
+      <h2>Gunakan Mode Lanskap</h2>
+      <p>Silakan putar perangkat kamu ke posisi mendatar (lanskap) untuk mendapatkan tampilan materi yang optimal.</p>
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- Night light tint overlay -->
+      <div id="night-light-overlay"></div>
+      <div id="efek-salah"></div>
+
+      <!-- Loading overlay -->
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loading-status">Memuat konten pembelajaran...</p>
+      </div>
+
+      <!-- SCREEN 1: COVER/SAMPUL -->
+      <section id="scr-judul" class="screen active">
+        <div class="bg">
+          <img id="cfg-bgjudul" src="./asset/img/bg_judul.webp" alt="" onerror="imgErr(this)">
+        </div>
+
+        <button id="cover-image-source-btn" class="media-source-btn"
+          style="display: none; left: 24px; right: auto; top: 24px;" onclick="showCoverImageSource()"
+          title="Sumber Gambar Sampul"><i class="bi bi-c-circle"></i> Sumber ilustrasi</button>
+
+        <div class="judul-topright">
+          <button class="icon-btn" data-sfx onclick="openModal('modal-info')" title="Informasi Materi & Pengembang"><i
+              class="bi bi-info-lg"></i></button>
+        </div>
+
+        <div class="judul-center">
+          <div class="logo-container">
+            <img id="cfg-logo" alt="Logo" onerror="imgErr(this)">
+          </div>
+          <h1 class="judul-utama" id="cfg-judul">Judul Materi</h1>
+          <p class="judul-sub" id="cfg-subjudul">Sub Judul Materi</p>
+          <button class="btn mulai-btn" data-sfx onclick="checkConnectionAndStart()"><i class="bi bi-play-fill"></i>
+            MULAI</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: MAIN MENU -->
+      <section id="scr-menu" class="screen">
+        <div class="bg"></div>
+        <div class="menu-backdrop" onclick="closeAllAccessPanels()"></div>
+
+        <div class="topbar menu-header">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn"
+                style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goJudul()"><i class="bi bi-book-half"></i> Kembali ke
+                  Sampul</button>
+              </div>
+            </div>
+          </div>
+          <div class="greeting-wrap">
+            <span class="greeting-icon" id="menu-sapaan-icon"><i class="bi bi-sun-fill"></i></span>
+            <div class="greeting-text">
+              <span><span id="menu-sapaan">Hai, Selamat Pagi!</span></span>
+              <small>Semoga hari-harimu menyenangkan!</small>
+            </div>
+          </div>
+          <div class="spacer"></div>
+
+          <!-- Quick Access Toolbar -->
+          <div class="tools-wrap">
+            <button class="tool-btn access-dark-mode" id="dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="menu-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="night-light-btn" onclick="toggleNightLight()" title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="menu-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="menu-vol-slider" min="0" max="100" value="70" class="volume-slider-horiz"
+                        oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-head">
+          <h2>Mau melakukan apa hari ini?</h2>
+          <p>Mulailah dari <b>Belajar</b>, lanjut ke <b>Bermain</b>, lalu uji dirimu di <b>Berlatih</b>.</p>
+        </div>
+
+        <div class="menu-cards" id="menu-cards-container">
+          <!-- Dirender secara dinamis oleh JavaScript dari CONFIG_MENU -->
+        </div>
+
+        <div class="feedback" id="menu-fb"></div>
+
+        <!-- Custom Realtime Footer -->
+        <div class="menu-footer">
+          <div class="footer-left">
+            <span id="menu-clock">Jumat, 3 Juli 2026</span>
+          </div>
+          <div class="footer-right">
+            <button class="footer-settings-btn"
+              onclick="document.getElementById('menu-volume-btn').click(); event.stopPropagation();"
+              title="Pengaturan Aksesibilitas">
+              <i class="bi bi-gear-fill"></i> Pengaturan
+            </button>
+            <button class="footer-settings-btn" onclick="openModal('modal-info'); event.stopPropagation();"
+              title="Informasi Materi">
+              <i class="bi bi-info-circle-fill"></i> Info
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2.5: DAFTAR ISI BELAJAR -->
+      <section id="scr-belajar-daftar-isi" class="screen">
+        <div class="bg" style="background: linear-gradient(180deg, var(--bg-stage), var(--bg-body));"></div>
+        <div class="topbar">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn"
+                style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goMenu()"><i class="bi bi-house-door-fill"></i> Menu
+                  Utama</button>
+              </div>
+            </div>
+          </div>
+          <div class="judul-bar">Menu Belajar<small id="di-subtitle">Daftar Isi Materi</small></div>
+          <div class="spacer"></div>
+
+          <!-- Quick Access Toolbar (Sama dengan Menu Utama) -->
+          <div class="tools-wrap">
+            <button class="tool-btn access-dark-mode" id="di-dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="di-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="di-night-light-btn" onclick="toggleNightLight()" title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="di-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="di-vol-slider" min="0" max="100" value="70" class="volume-slider-horiz"
+                        oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="content" style="padding: 20px 40px 30px 40px;">
+          <div class="daftar-isi-split">
+            <div class="di-kiri">
+              <div class="di-header-row"
+                style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; flex-shrink: 0;">
+                <!-- Baris 1: Judul, Badge, dan Aksi Kanan -->
+                <div
+                  style="display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <h2
+                      style="font-family: 'Outfit'; font-size: calc(28px * var(--font-scale)); margin: 0; color: var(--primary); font-weight: 800;">
+                      Daftar Isi</h2>
+                    <span id="di-status-badge" class="di-status-badge belum">Belum dimulai</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <!-- CTA Utama (satu slot berubah sesuai state) -->
+                    <div id="di-cta-slot"></div>
+                    <!-- Menu Overflow -->
+                    <div class="di-overflow-container" style="position: relative;">
+                      <button id="di-overflow-btn" class="icon-btn"
+                        style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                        onclick="toggleDiOverflow(event)" title="Menu Lainnya">
+                        <i class="bi bi-three-dots-vertical" style="font-size: 20px;"></i>
+                      </button>
+                      <div id="di-overflow-dropdown" class="dropdown-content"
+                        style="display: none; position: absolute; right: 0; top: 48px; min-width: 180px; z-index: 100; border: 2px solid var(--garis); border-radius: 12px; box-shadow: var(--bayang); background: var(--bg-card);">
+                        <button class="dropdown-item text-merah" onclick="resetProgresBelajar(event)"
+                          style="display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none; text-align: left; padding: 10px 16px; font-weight: 700; cursor: pointer; color: var(--salah);">
+                          <i class="bi bi-trash3-fill"></i> Reset Progres
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Baris 2: Search Bar (Full-Width) -->
+                <div class="di-search-container" id="di-search-container" style="width: 100%; margin: 0;">
+                  <div style="position: relative; width: 100%;">
+                    <input type="text" id="di-search-input" placeholder="Cari materi... (min. 3 karakter)"
+                      oninput="cariMateriBelajar(this.value)">
+                    <i class="bi bi-search"
+                      style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--tinta); opacity: 0.5; font-size: 16px;"></i>
+                  </div>
+                  <div id="di-search-results" class="search-results-list" style="display: none;"></div>
+                </div>
+              </div>
+
+              <div class="di-list-container" id="di-list-container">
+                <!-- Dirender secara dinamis oleh JavaScript -->
+              </div>
+
+              <div class="di-overall-progress">
+                <div class="di-overall-info">
+                  <span>Progres Belajar Keseluruhan</span>
+                  <strong id="di-overall-percent">0%</strong>
+                </div>
+                <div class="di-progress-track">
+                  <div class="di-progress-fill" id="di-overall-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="di-kanan">
+              <div class="di-kanan-wrapper"
+                style="display: flex; flex-direction: column; gap: 20px; width: 100%; min-height: 100%; justify-content: flex-start; align-items: stretch;">
+                <img id="di-kanan-img" src="./asset/img/materi_daftar_isi.webp" alt="Ilustrasi Struktur Data"
+                  onerror="imgErr(this)">
+                <div id="di-resume-card" class="di-resume-card"
+                  style="display: none; background: var(--bg-card); border: 2px solid var(--garis); padding: 16px; border-radius: 16px; box-shadow: var(--bayang-kecil);">
+                  <h4
+                    style="margin: 0 0 8px 0; font-size: calc(14px * var(--font-scale)); font-family: 'Outfit'; color: var(--primary);">
+                    Terakhir Dibaca</h4>
+                  <p id="di-resume-chapter"
+                    style="margin: 0 0 12px 0; font-size: calc(13px * var(--font-scale)); font-weight: 700; color: var(--tinta); line-height: 1.4;">
+                  </p>
+                  <button class="btn btn-kuning"
+                    style="width: 100%; font-size: calc(13px * var(--font-scale)); padding: 8px; font-weight: 700;"
+                    onclick="resumeBelajar()">Lanjut Belajar</button>
+                </div>
+
+                <div id="di-coin-alert-card" class="di-resume-card"
+                  style="display: none; background: var(--bg-card); border: 2px solid #ffcc00; padding: 12px 16px; border-radius: 16px; box-shadow: var(--bayang-kecil); position: relative; animation: popIn 0.3s ease; overflow: hidden;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: calc(13.5px * var(--font-scale)); color: #ffcc00; font-family: 'Outfit';">
+                      <span>🪙 Kamu mendapatkan koin +1</span>
+                    </div>
+                    <button onclick="closeDiCoinAlert()" 
+                      style="background: none; border: none; font-size: 14px; color: var(--tinta-kusam, #718096); cursor: pointer; padding: 4px; line-height: 1;">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                  <div class="coin-alert-progress-track" style="position: absolute; bottom: 0; left: 0; height: 3px; background: rgba(0,0,0,0.05); width: 100%; overflow: hidden; border-radius: 0;">
+                    <div id="coin-alert-progress-fill" style="height: 100%; width: 100%; background: #ffcc00; transition: width 0.1s linear;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="feedback" id="di-fb"></div>
+      </section>
+
+      <!-- SCREEN 3: BELAJAR -->
+      <section id="scr-belajar" class="screen">
+        <div class="bg"></div>
+        <div class="topbar">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn"
+                style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goMenu()"><i class="bi bi-house-door-fill"></i> Menu
+                  Utama</button>
+                <button class="nav-dropdown-item" onclick="startBelajarDaftarIsi()"><i class="bi bi-list-task"></i>
+                  Daftar Isi</button>
+              </div>
+            </div>
+          </div>
+          <div class="judul-bar">
+            <span id="belajar-main-title">Belajar</span>
+            <small id="belajar-sub-title">Materi</small>
+          </div>
+          <div class="spacer"></div>
+
+          <div class="tools-wrap">
+            <button class="tool-btn access-dark-mode" id="belajar-dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="belajar-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="belajar-night-light-btn" onclick="toggleNightLight()"
+                      title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="belajar-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="belajar-vol-slider" min="0" max="100" value="70"
+                        class="volume-slider-horiz" oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="content" id="belajar-content"></div>
+        <div class="navbar">
+          <button class="nav-btn nav-back" id="belajar-prev" data-sfx onclick="belajarPrev()"><i
+              class="bi bi-chevron-left"></i> Sebelumnya</button>
+          <div class="progress-wrap" style="display: flex; align-items: center; gap: 12px;">
+            <span class="progress-label" id="belajar-plabel">1/10</span>
+            <div class="progress-track" style="width:120px">
+              <div class="progress-fill" id="belajar-pfill" style="width:10%"></div>
+            </div>
+          </div>
+          <div class="feedback" id="kb-play-fb"></div>
+          <button class="nav-btn nav-next" id="belajar-next" data-sfx onclick="belajarNext()">Selanjutnya <i
+              class="bi bi-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3.5: BERMAIN DAFTAR ISI (PS5-STYLE) -->
+      <section id="scr-bermain-menu" class="screen">
+        <div class="feedback" id="bermain-menu-fb"></div>
+        
+        <!-- Dynamic Background (changes per selected game) -->
+        <div class="ps5-bg" id="ps5-bg">
+          <img src="./asset/img/bermain_bg.png" alt="" id="ps5-bg-img">
+          <div class="ps5-bg-overlay"></div>
+        </div>
+
+        <!-- Top Bar -->
+        <div class="ps5-topbar">
+          <div class="ps5-nav-left">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn"
+                style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content"
+                style="background: rgba(0,0,0,0.85); border-color: rgba(255,255,255,0.15);">
+                <button class="nav-dropdown-item" onclick="goMenu()" style="color: #fff;"><i
+                    class="bi bi-house-door-fill" style="color: #fff;"></i> Menu Utama</button>
+              </div>
+            </div>
+          </div>
+          <div class="ps5-tabs">
+            <span class="ps5-tab active"><i class="bi bi-controller"></i> Permainan</span>
+          </div>
+          <div class="spacer"></div>
+          
+          <!-- Coin Indicator -->
+          <div class="ps5-coin-indicator" onclick="showCoinExplanationModal()" title="Koin Kamu. Klik untuk info cara mendapatkan koin.">
+            <span class="coin-icon">🪙</span> <span class="coin-count" id="ps5-coin-count">0</span>
+          </div>
+
+          <div class="tools-wrap">
+            <button class="tool-btn access-dark-mode" id="bermain-menu-dark-mode-btn"
+              style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff;"
+              onclick="toggleDarkMode()" title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="bermain-menu-volume-btn"
+                style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff;"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content"
+                style="background: rgba(0,0,0,0.85); border-color: rgba(255,255,255,0.15); color: #fff;">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title" style="color: #fff;">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label" style="color: #fff;"><i class="bi bi-brightness-high-fill"
+                        style="color: #fff;"></i> Night Light</span>
+                    <button class="tool-btn" id="bermain-menu-night-light-btn" onclick="toggleNightLight()"
+                      title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label" style="color: #fff;"><i class="bi bi-type" style="color: #fff;"></i>
+                      Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); color: #fff;">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); color: #fff; background: var(--accent);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); color: #fff;">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label" style="color: #fff;"><i class="bi bi-fullscreen"
+                        style="color: #fff;"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: rgba(255,255,255,0.15);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title" style="color: #fff;">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="bermain-menu-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="bermain-menu-vol-slider" min="0" max="100" value="70"
+                        class="volume-slider-horiz" oninput="changeVolumeFromMenu(this.value)"
+                        style="background: rgba(255,255,255,0.2);">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Card Carousel -->
+        <div class="ps5-carousel-area">
+          <div class="ps5-carousel" id="ps5-carousel">
+            <!-- Cards rendered dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Game Info Area (bottom left) -->
+        <div class="ps5-info-area">
+          <div class="ps5-game-badge" id="ps5-game-badge"><i class="bi bi-grid-3x3-gap-fill"></i> Menjodohkan</div>
+          <h2 class="ps5-game-title" id="ps5-game-title">Tantangan Aplikasi</h2>
+          <p class="ps5-game-desc" id="ps5-game-desc">Jodohkan tantangan utama dalam komputasi dengan penjelasannya!</p>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="ps5-action-bar">
+          <button class="ps5-btn-mulai" id="ps5-btn-mulai" disabled onclick="ps5LaunchGame()">
+            <span><i class="bi bi-play-fill"></i></span> Mulai
+          </button>
+          <div class="ps5-more-dropdown-container" style="position: relative; display: inline-block;">
+            <button class="ps5-btn-more" id="ps5-btn-more" onclick="togglePs5MoreDropdown(event)" title="Opsi Lainnya">
+              <i class="bi bi-three-dots-vertical" style="font-size: 20px;"></i>
+            </button>
+            <div class="ps5-more-dropdown-content" id="ps5-more-dropdown"
+              style="display: none; position: absolute; bottom: 60px; left: 0; background: rgba(0, 0, 0, 0.85); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 6px 0; min-width: 160px; z-index: 20; box-shadow: 0 4px 15px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
+              <button class="ps5-dropdown-item" id="ps5-dropdown-item-info" onclick="ps5ShowInfo()"
+                style="width: 100%; text-align: left; background: none; border: none; padding: 10px 16px; font-family: 'Outfit'; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <i class="bi bi-info-circle-fill"></i> Info Game
+              </button>
+              <button class="ps5-dropdown-item" onclick="reloadDaftarBermain()"
+                style="width: 100%; text-align: left; background: none; border: none; padding: 10px 16px; font-family: 'Outfit'; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                <i class="bi bi-arrow-clockwise"></i> Muat Ulang
+              </button>
+            </div>
+          </div>
+          <div class="spacer"></div>
+          <div class="ps5-progress-info">
+            <span id="ps5-game-counter">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Custom Realtime Footer for Bermain Menu -->
+        <div class="menu-footer ps5-menu-footer">
+          <div class="footer-left">
+            <span id="bermain-menu-clock">Jumat, 3 Juli 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: BERMAIN -->
+      <section id="scr-bermain" class="screen">
+        <div class="bg"></div>
+
+        <!-- Floating Sidebar Toggle (Chevron Bookmark) -->
+        <button class="game-sidebar-toggle" onclick="toggleGameSidebar(event)" title="Navigasi Game">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+
+        <!-- Floating Sidebar -->
+        <div id="game-sidebar" class="game-sidebar">
+          <div class="game-sidebar-header">
+            <h3>Navigasi</h3>
+          </div>
+          <div class="game-sidebar-body">
+            <button class="game-sidebar-btn btn-danger" onclick="startBermain()">
+              <i class="bi bi-list-ul"></i> Keluar</button>
+          </div>
+        </div>
+
+        <!-- Modal Judul Game Sesaat -->
+        <div id="game-title-modal" class="game-title-modal">
+          <div class="game-title-modal-content">
+            <span class="game-title-modal-pre">Game Yang Kamu Mainkan:</span>
+            <span class="game-title-modal-name" id="game-title-modal-name">Judul Game</span>
+            <!-- Loading Indicator -->
+            <div class="game-title-modal-loader">
+              <div class="game-loader-bar"></div>
+              <span class="game-loader-text">Memuat Permainan...</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn"
+                style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goMenu()"><i class="bi bi-house-door-fill"></i> Menu
+                  Utama</button>
+                <button class="nav-dropdown-item" onclick="startBermain()"><i class="bi bi-controller"></i> Menu
+                  Bermain</button>
+              </div>
+            </div>
+          </div>
+          <div class="judul-bar">Bermain<small id="bermain-sub">Aktivitas Interaktif</small></div>
+          <div class="spacer"></div>
+          <div class="skor-badge"><i class="bi bi-trophy-fill" style="margin-right: 5px; color: var(--kuning);"></i>
+            Skor: <span id="skor-bermain-angka">0</span></div>
+          <div class="progress-wrap" style="margin-left:10px">
+            <span class="progress-label" id="bermain-plabel">1/10</span>
+            <div class="progress-track" style="width:120px">
+              <div class="progress-fill" id="bermain-pfill"></div>
+            </div>
+          </div>
+          <div class="tools-wrap" style="margin-left: 15px; margin-right: 5px;">
+            <button class="tool-btn access-dark-mode" id="bermain-dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="bermain-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="bermain-night-light-btn" onclick="toggleNightLight()"
+                      title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="bermain-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="bermain-vol-slider" min="0" max="100" value="70"
+                        class="volume-slider-horiz" oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="content" id="bermain-content"></div>
+        <div class="navbar">
+          <button class="nav-btn nav-back" data-sfx onclick="bermainPrev()"><i class="bi bi-chevron-left"></i>
+            Sebelumnya</button>
+          <button class="nav-btn nav-next" id="bermain-next" data-sfx onclick="bermainNext()" disabled>Selanjutnya <i
+              class="bi bi-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4.8: KETENTUAN BERLATIH (UJIAN) -->
+      <section id="scr-berlatih-ketentuan" class="screen">
+        <div class="bg" style="background: linear-gradient(180deg, var(--bg-stage), var(--bg-body));"></div>
+        <div class="topbar">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn" style="width: 44px; height: 44px; border-radius: 12px;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goMenu()"><i class="bi bi-house-door-fill"></i> Menu
+                  Utama</button>
+              </div>
+            </div>
+          </div>
+          <div class="judul-bar">Ketentuan Ujian<small>Aturan & Ketentuan</small></div>
+          <div class="spacer"></div>
+          <div class="tools-wrap">
+            <button class="tool-btn access-dark-mode" id="ketentuan-dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="ketentuan-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="ketentuan-night-light-btn" onclick="toggleNightLight()"
+                      title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="ketentuan-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="ketentuan-vol-slider" min="0" max="100" value="70"
+                        class="volume-slider-horiz" oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="content" style="padding: 40px; display: flex; align-items: center; justify-content: center;">
+          <div class="ketentuan-box"
+            style="max-width: 700px; width: 100%; background: var(--bg-card); border: 2px solid var(--garis); padding: 40px; border-radius: 24px; box-shadow: var(--bayang); display: flex; flex-direction: column; gap: 24px;">
+            <div style="text-align: center;">
+              <span style="font-size: calc(48px * var(--font-scale));">📝</span>
+              <h2
+                style="font-family: 'Outfit'; font-size: calc(28px * var(--font-scale)); font-weight: 800; color: var(--primary); margin: 12px 0 6px 0;">
+                Ketentuan & Aturan Ujian</h2>
+              <p style="font-size: calc(14px * var(--font-scale)); color: var(--tinta); opacity: 0.6; margin: 0;">Harap
+                baca dengan teliti sebelum memulai ujian</p>
+            </div>
+
+            <div class="ketentuan-rules-list"
+              style="display: flex; flex-direction: column; gap: 14px; font-size: calc(15px * var(--font-scale)); color: var(--tinta); line-height: 1.6; max-height: 240px; overflow-y: auto; padding-right: 10px;">
+              <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-weight: bold;">1.</span>
+                <span>Ujian ini bertujuan untuk menguji pemahaman Anda setelah menyelesaikan seluruh materi
+                  pembelajaran.</span>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-weight: bold;">2.</span>
+                <span>Terdapat 10 soal evaluasi dengan berbagai tipe pertanyaan seperti Pilihan Ganda, Benar/Salah,
+                  Pilihan Ganda Kompleks, Menjodohkan, dan Menyusun Kata.</span>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-weight: bold;">3.</span>
+                <span>Pastikan Anda menjawab setiap pertanyaan dengan jujur dan fokus. Audio musik latar belakang akan
+                  dimatikan agar Anda dapat berkonsentrasi.</span>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-weight: bold;">4.</span>
+                <span>Jika jawaban Anda salah pada suatu soal, Anda akan diberi kesempatan untuk mencoba kembali agar
+                  memahami konsep yang benar, namun percobaan salah akan memengaruhi nilai akhir.</span>
+              </div>
+              <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-weight: bold;">5.</span>
+                <span>Nilai akhir akan ditampilkan setelah Anda menyelesaikan seluruh rangkaian soal ujian.</span>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; margin-top: 10px;">
+              <button class="btn btn-kuning"
+                style="padding: 14px 40px; font-size: calc(16px * var(--font-scale)); font-weight: 800; border-radius: 14px; box-shadow: var(--bayang-kecil);"
+                onclick="mulaiUjianSetelahKetentuan()">
+                <i class="bi bi-play-fill" style="font-size: calc(18px * var(--font-scale)); margin-right: 4px;"></i>
+                MULAI UJIAN
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: BERLATIH -->
+      <section id="scr-berlatih" class="screen">
+        <div class="bg" style="background: linear-gradient(180deg, var(--bg-stage), var(--bg-body));"></div>
+        <div class="topbar">
+          <div class="navigation-left" style="display: flex; gap: 10px; align-items: center; z-index: 6;">
+            <div class="nav-dropdown-container">
+              <button class="icon-btn nav-dropdown-btn" style="width: 44px; height: 44px; border-radius: 12px;"
+                onclick="toggleNavDropdown(event)" title="Navigasi Menu">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <button class="nav-dropdown-item" onclick="goMenu()"><i class="bi bi-house-door-fill"></i> Menu
+                  Utama</button>
+              </div>
+            </div>
+          </div>
+          <div class="judul-bar">Berlatih<small id="berlatih-sub">Uji Pemahaman</small></div>
+          <div class="spacer"></div>
+
+          <div class="tools-wrap" style="margin-left: 15px; margin-right: 5px;">
+            <button class="tool-btn access-dark-mode" id="berlatih-dark-mode-btn" onclick="toggleDarkMode()"
+              title="Mode Gelap"><i class="bi bi-moon-stars-fill"></i></button>
+
+            <div class="access-panel-container">
+              <button class="tool-btn access-panel-btn" onclick="toggleAccessPanel(event)" id="berlatih-volume-btn"
+                title="Pengaturan Aksesibilitas">
+                <i class="bi bi-gear-fill" style="font-size: 20px;"></i>
+              </button>
+              <div class="access-panel-content">
+                <!-- Group Tampilan -->
+                <div class="access-group">
+                  <div class="access-group-title">Tampilan</div>
+                  <div class="access-row access-night-light">
+                    <span class="access-row-label"><i class="bi bi-brightness-high-fill"></i> Night Light</span>
+                    <button class="tool-btn" id="berlatih-night-light-btn" onclick="toggleNightLight()"
+                      title="Night Light"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Aktifkan</button>
+                  </div>
+                  <div class="access-group access-font-scale" style="gap: 6px; margin-top: 4px;">
+                    <span class="access-row-label"><i class="bi bi-type"></i> Ukuran Font</span>
+                    <div class="font-dropdown-content"
+                      style="position: static; display: flex; box-shadow: none; border: none; padding: 0; gap: 6px; width: 100%; min-width: auto; background: none;">
+                      <button onclick="setFontScale(0.85)" class="font-btn" data-scale="0.85"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Kecil</button>
+                      <button onclick="setFontScale(1.0)" class="font-btn active" data-scale="1.0"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Sedang</button>
+                      <button onclick="setFontScale(1.2)" class="font-btn" data-scale="1.2"
+                        style="flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--garis);">Besar</button>
+                    </div>
+                  </div>
+                  <div class="access-row">
+                    <span class="access-row-label"><i class="bi bi-fullscreen"></i> Layar Penuh</span>
+                    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen"
+                      style="width: auto; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 8px;">Toggle</button>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <div style="height: 1px; background: var(--garis);"></div>
+
+                <!-- Group Audio -->
+                <div class="access-group access-volume">
+                  <div class="access-group-title">Audio</div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="tool-btn" id="berlatih-vol-mute-btn" onclick="toggleMuteMenu(event)"
+                      style="width: 36px; height: 36px; border-radius: 8px; font-size: 14px; flex-shrink: 0;"
+                      title="Mute/Unmute">
+                      <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    <div style="flex: 1; display: flex; align-items: center;">
+                      <input type="range" id="berlatih-vol-slider" min="0" max="100" value="70"
+                        class="volume-slider-horiz" oninput="changeVolumeFromMenu(this.value)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="content" id="berlatih-content"></div>
+        <div class="navbar">
+          <button class="nav-btn nav-back" data-sfx onclick="berlatihPrev()"><i class="bi bi-chevron-left"></i>
+            Sebelumnya</button>
+          <button class="nav-btn nav-next" id="berlatih-next" data-sfx onclick="berlatihNext()" disabled>Selanjutnya <i
+              class="bi bi-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- MODALS -->
+      <div class="modal-bg" id="modal-confirm-reset">
+        <div class="modal" style="width: 420px; text-align: center; padding: 30px;">
+          <h3 style="margin-top: 0; color: var(--salah);">Konfirmasi Reset</h3>
+          <p style="font-size: 16px; line-height: 1.5; margin: 15px 0;">Apakah Anda yakin ingin mengulang progres
+            belajar dari awal? Semua halaman yang sudah dibaca akan diatur ulang.</p>
+          <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+            <button class="btn btn-merah" style="padding: 10px 24px; font-size: 15px;"
+              onclick="confirmResetProgres(true)">Ya, Reset</button>
+            <button class="btn btn-biru" style="padding: 10px 24px; font-size: 15px;"
+              onclick="confirmResetProgres(false)">Batal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="modal-info">
+        <div class="modal" style="width: 750px; padding: 36px;">
+          <button class="tutup" data-sfx onclick="closeModal('modal-info')">✕</button>
+
+          <div class="modal-tabs">
+            <button class="modal-tab-btn active" onclick="switchModalTab('info-materi')">Informasi Materi</button>
+            <button class="modal-tab-btn" onclick="switchModalTab('info-developer')">Profil Pengembang</button>
+            <button class="modal-tab-btn" onclick="switchModalTab('info-referensi')">Daftar Pustaka</button>
+          </div>
+
+          <div id="tab-info-materi" class="modal-tab-content active">
+            <h3
+              style="text-align: left; margin: 10px 0 24px 0; font-family: 'Outfit'; font-size: 28px; font-weight: 800; color: var(--primary);">
+              Informasi Materi</h3>
+
+            <div class="info-grid">
+              <!-- Card 1: Fase/Kelas -->
+              <div class="info-grid-card">
+                <div class="info-card-label">
+                  <i class="bi bi-mortarboard-fill"></i> FASE / KELAS
+                </div>
+                <div class="info-card-value" id="cfg-fase">Fase E • Kelas X</div>
+              </div>
+
+              <!-- Card 2: Mata Pelajaran -->
+              <div class="info-grid-card">
+                <div class="info-card-label">
+                  <i class="bi bi-book-half"></i> MATA PELAJARAN
+                </div>
+                <div class="info-card-value" id="cfg-mapel">Informatika</div>
+              </div>
+
+              <!-- Card 3: Unit -->
+              <div class="info-grid-card">
+                <div class="info-card-label">
+                  <i class="bi bi-puzzle-fill"></i> UNIT
+                </div>
+                <div class="info-card-value" id="cfg-unit">Berpikir Komputasional</div>
+              </div>
+
+              <!-- Card 4: Sub Unit -->
+              <div class="info-grid-card">
+                <div class="info-card-label">
+                  <i class="bi bi-list-task"></i> SUB UNIT
+                </div>
+                <div class="info-card-value" id="cfg-subunit">Struktur Data & Algoritma Standar</div>
+              </div>
+            </div>
+
+            <!-- Tujuan Pembelajaran -->
+            <div class="info-tujuan-section">
+              <h4 class="info-tujuan-title">
+                <i class="bi bi-bullseye"></i> Tujuan Pembelajaran
+              </h4>
+              <p class="info-tujuan-desc" id="cfg-tp">
+                Memahami konsep struktur data dan algoritma standar serta menerapkannya untuk menghasilkan berbagai
+                solusi dalam menyelesaikan persoalan himpunan data kompleks.
+              </p>
+            </div>
+          </div>
+
+          <div id="tab-info-developer" class="modal-tab-content">
+            <h3
+              style="text-align: center; margin: 10px 0 24px 0; font-family: 'Outfit'; font-size: 28px; font-weight: 800; color: var(--primary);">
+              Profil Pengembang</h3>
+
+            <div class="dev-profile-container">
+              <!-- Circular Avatar -->
+              <div class="dev-avatar-wrapper">
+                <img id="cfg-foto" src="./asset/img/profil.jpg" alt="Foto Pengembang" class="dev-avatar"
+                  onerror="imgErr(this)">
+                <div class="dev-verified-badge" title="Terverifikasi">✓</div>
+              </div>
+
+              <!-- Name & Role -->
+              <h2 class="dev-name" id="cfg-nama">Achmad Jaka Dwena Putra, S.Kom.</h2>
+              <p class="dev-role">Pengembang Media Pembelajaran Interaktif</p>
+
+              <!-- Badges Container -->
+              <div class="dev-badges">
+                <div class="dev-badge">
+                  <i class="bi bi-building"></i>
+                  <span id="cfg-instansi">SMA Negeri 5 Mataram</span>
+                </div>
+                <div class="dev-badge">
+                  <i class="bi bi-pc-display-horizontal"></i>
+                  <span id="cfg-jenis-judul">MPI Struktur Data & Algoritma</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-info-referensi" class="modal-tab-content">
+            <h3
+              style="text-align: left; margin: 10px 0 24px 0; font-family: 'Outfit'; font-size: 28px; font-weight: 800; color: var(--primary);">
+              Daftar Pustaka</h3>
+            
+            <div class="referensi-list" style="display: flex; flex-direction: column; gap: 16px; font-size: calc(15px * var(--font-scale)); line-height: 1.6; color: var(--tinta); max-height: 350px; overflow-y: auto; padding-right: 10px;">
+              <!-- Renders dynamically from referensi.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="modal-image-source">
+        <div class="modal" style="width: 460px; text-align: center; padding: 30px;">
+          <button class="tutup" data-sfx onclick="closeModal('modal-image-source')">✕</button>
+          <h3 style="margin-top: 0; color: var(--primary);">Sumber Aset Media</h3>
+          <div
+            style="margin: 20px 0; background: var(--bg-stage); padding: 20px; border-radius: 18px; border: 1px dashed var(--garis);">
+            <p id="image-source-text"
+              style="font-size: 18px; margin: 0; font-weight: 700; color: var(--tinta); word-break: break-word;"></p>
+          </div>
+          <button class="btn btn-biru" style="padding: 10px 24px; font-size: 15px;"
+            onclick="closeModal('modal-image-source')">Tutup</button>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="modal-lightbox">
+        <div class="modal"
+          style="width: auto; max-width: 80%; padding: 25px; text-align: center; border-radius: 28px; box-shadow: var(--bayang); border: 2px solid var(--garis);">
+          <button class="tutup" data-sfx onclick="closeModal('modal-lightbox')">✕</button>
+          <img id="lightbox-img" src="" alt="Zoomed Image"
+            style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; border: 1.5px solid var(--garis); background: var(--bg-stage);">
+          <div style="width: 100%; text-align: center;">
+            <h4 id="lightbox-title"
+              style="margin: 0 0 6px 0; font-family: 'Outfit'; font-size: calc(22px * var(--font-scale)); color: var(--primary); font-weight: 800;">
+            </h4>
+            <p id="lightbox-desc"
+              style="margin: 0; font-size: calc(15px * var(--font-scale)); color: var(--tinta); opacity: 0.85; line-height: 1.4; max-width: 600px; display: inline-block;">
+            </p>
+            <p id="lightbox-source"
+              style="margin: 6px 0 0 0; font-size: calc(13px * var(--font-scale)); color: var(--tinta); opacity: 0.6; font-style: italic;">
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Informasi Koin Arcade -->
+      <div class="modal-bg" id="modal-koin">
+        <div class="modal" style="width: 520px; text-align: center; padding: 36px; border-radius: 28px; border: 2px solid var(--garis); box-shadow: var(--bayang); background: var(--bg-card); color: var(--tinta);">
+          <button class="tutup" data-sfx onclick="closeModal('modal-koin')">✕</button>
+          
+          <div style="font-size: 64px; margin-bottom: 12px; animation: bounce 2s infinite;">🪙</div>
+          <h3 style="margin-top: 0; font-family: 'Outfit'; font-size: 26px; font-weight: 800; color: #ffcc00; text-shadow: 0 0 10px rgba(255, 204, 0, 0.2);">Sistem Koin Arcade</h3>
+          
+          <div style="text-align: left; margin: 20px 0; background: var(--bg-stage); padding: 20px; border-radius: 18px; border: 1px solid var(--garis); font-size: 14px; line-height: 1.6;">
+            <p style="margin-top: 0; font-weight: 800; color: var(--primary); font-size: 15px;"><i class="bi bi-info-circle-fill"></i> Bagaimana cara mendapatkan koin?</p>
+            <ul style="padding-left: 20px; margin-bottom: 15px;">
+              <li><strong>Materi Belajar:</strong> Dapatkan <strong>1 koin</strong> setiap kali kamu menyelesaikan suatu topik materi pembelajaran (kecuali Pendahuluan & Ringkasan). Koin hanya diberikan sekali per topik.</li>
+              <li><strong>Menu Berlatih:</strong> Dapatkan koin tanpa batas! Setiap kali kamu menyelesaikan sesi latihan dengan skor <strong>di atas 75</strong>, kamu akan dihadiahi <strong>1 koin</strong>.</li>
+            </ul>
+            <p style="margin-bottom: 0; font-weight: 800; color: var(--primary); font-size: 15px;"><i class="bi bi-controller"></i> Bagaimana cara menggunakan koin?</p>
+            <p style="margin: 5px 0 0 0;">Koin digunakan sebagai kredit untuk memainkan permainan di menu <strong>Bermain</strong>. Memulai satu permainan akan mengurangi koin kamu sebanyak <strong>1 koin</strong>.</p>
+          </div>
+          
+          <button class="btn btn-biru" style="padding: 10px 30px; font-size: 15px; border-radius: 12px;" onclick="closeModal('modal-koin')">Mulai Berpetualang!</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="asset/js/engine/engine.js"></script>
+</body>
+
+</html>

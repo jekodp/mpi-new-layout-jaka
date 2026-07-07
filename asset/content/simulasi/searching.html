@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Searching (Pencarian)</title>
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-log: #f1f5f9;
+      --border: #e2e8f0;
+      --tinta: #1e293b;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --error: #ef4444;
+      --garis: var(--border);
+
+      /* Log Colors */
+      --border-log: #e2e8f0;
+      --text-log-default: #334155;
+      --text-log-checking: #64748b;
+      --text-log-start: #2563eb;
+      --text-log-match-no: #dc2626;
+      --text-log-match-yes: #16a34a;
+      --text-log-success: #16a34a;
+      --text-log-fail: #dc2626;
+      --text-log-question: #d97706;
+    }
+
+    body.dark-mode {
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --bg-app: #0b0f19;
+      --bg-card: #151f32;
+      --bg-log: #030712;
+      --border: #223049;
+      --tinta: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --error: #f87171;
+      --garis: var(--border);
+
+      /* Log Colors */
+      --border-log: #1e293b;
+      --text-log-default: #f1f5f9;
+      --text-log-checking: #94a3b8;
+      --text-log-start: #60a5fa;
+      --text-log-match-no: #f87171;
+      --text-log-match-yes: #10b981;
+      --text-log-success: #10b981;
+      --text-log-fail: #f87171;
+      --text-log-question: #f59e0b;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-app);
+      color: var(--tinta);
+      transition: background 0.3s, color 0.3s;
+      box-sizing: border-box;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    body.embedded {
+      padding: 16px 20px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 20px);
+      gap: 10px;
+      box-sizing: border-box;
+    }
+
+    body.embedded .app-container {
+      height: calc(100vh - 32px);
+      max-width: 100%;
+    }
+
+    /* Top Control Bar */
+    .control-panel {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 16px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      min-height: 44px;
+    }
+
+    .control-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(15px * var(--font-scale, 1));
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .speed-controls {
+      position: absolute;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-control {
+      background: var(--bg-card);
+      color: var(--tinta);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: calc(11px * var(--font-scale, 1));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-control:hover {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: var(--primary);
+    }
+
+    body.dark-mode .btn-control:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #speed-pause.active {
+      background: #ef4444;
+      color: white;
+      border-color: #ef4444;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+    }
+
+    .speed-picker-container {
+      position: relative;
+    }
+
+    .speed-dropdown-float {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 140px;
+    }
+
+    .speed-dropdown-float.show {
+      display: flex;
+    }
+
+    .speed-dropdown-title {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+      margin: 6px 0 2px 0;
+    }
+
+    #speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #speed-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    #speed-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #speed-slider::-moz-range-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .speed-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Simulation Grid Layout */
+    .simulation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Columns structure */
+    .column {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+      transition: all 0.3s ease;
+    }
+
+    .column-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.01);
+    }
+
+    body.dark-mode .column-header {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .column-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(13px * var(--font-scale, 1));
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      color: var(--tinta);
+    }
+
+    .column-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+    }
+
+    /* Left Column: Developer Console Log */
+    .log-column {
+      background: var(--bg-log);
+      border-color: var(--border-log);
+    }
+
+    .log-column .column-header {
+      border-bottom-color: var(--border-log);
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    body.dark-mode .log-column .column-header {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .log-column .column-header h2 {
+      color: var(--tinta);
+    }
+
+    .log-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      gap: 6px;
+      padding: 2px;
+    }
+
+    .log-placeholder {
+      color: var(--text-muted);
+      font-size: calc(11px * var(--font-scale, 1));
+      text-align: center;
+      margin: auto 0;
+      padding: 15px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: calc(11px * var(--font-scale, 1));
+      line-height: 1.35;
+      color: var(--text-log-default);
+      animation: logFadeIn 0.2s ease-out;
+    }
+
+    @keyframes logFadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-badge {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      min-width: 44px;
+      text-align: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge-start { background: #3b82f6; color: white; }
+    .badge-checking { background: #475569; color: white; }
+    .badge-question { background: #f59e0b; color: white; }
+    .badge-match-yes { background: #10b981; color: white; }
+    .badge-match-no { background: #ef4444; color: white; }
+    .badge-success { background: #10b981; color: white; box-shadow: 0 0 6px rgba(16, 185, 129, 0.3); }
+    .badge-fail { background: #ef4444; color: white; box-shadow: 0 0 6px rgba(239, 68, 68, 0.3); }
+
+    .log-start .log-text { color: var(--text-log-start); font-weight: bold; }
+    .log-checking .log-text { color: var(--text-log-checking); }
+    .log-question .log-text { color: var(--text-log-question); }
+    .log-match-yes .log-text { color: var(--text-log-match-yes); font-weight: bold; }
+    .log-match-no .log-text { color: var(--text-log-match-no); }
+    .log-success .log-text { color: var(--text-log-success); font-weight: bold; }
+    .log-fail .log-text { color: var(--text-log-fail); font-weight: bold; }
+
+    .log-time {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: var(--text-muted);
+      margin-left: auto;
+      flex-shrink: 0;
+      font-family: monospace;
+    }
+
+    /* Middle Column: Memory Stack */
+    .memory-count {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body.dark-mode .memory-count {
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--primary);
+    }
+
+    .add-data-form {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .add-data-form input {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--tinta);
+      font-size: max(16px, calc(16px * var(--font-scale, 1)));
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .add-data-form input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    .add-data-form button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: calc(11px * var(--font-scale, 1));
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .add-data-form button:hover {
+      background: var(--primary-hover);
+    }
+
+    .add-data-form button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .memory-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .stack-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.01);
+      animation: stackItemFade 0.3s ease forwards;
+    }
+
+    @keyframes stackItemFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stack-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stack-index {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-muted);
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      flex-shrink: 0;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark-mode .stack-index {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stack-value {
+      font-size: calc(12px * var(--font-scale, 1));
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--tinta);
+    }
+
+    .btn-delete-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-delete-item:hover {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+    }
+
+    /* Stack highlight animations */
+    .stack-item.checking {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+      transform: scale(1.02) translateX(3px);
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+    }
+    .stack-item.checking .stack-index {
+      background: var(--accent);
+      color: white;
+    }
+
+    .stack-item.discarded {
+      opacity: 0.35;
+      filter: grayscale(80%);
+      transform: scale(0.98);
+    }
+
+    .stack-item.found {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.08);
+      transform: scale(1.03) translateX(4px);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+    }
+    .stack-item.found .stack-index {
+      background: var(--success);
+      color: white;
+    }
+    .stack-item.found .stack-value {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .stack-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 120px;
+      color: var(--text-muted);
+      font-size: calc(11px * var(--font-scale, 1));
+      gap: 10px;
+    }
+
+    .btn-restore-default {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--tinta);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-restore-default:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Right Column: Mini Website */
+    .website-column {
+      overflow: hidden;
+    }
+
+    .website-wrapper {
+      padding: 0;
+      height: 100%;
+    }
+
+    .mini-browser {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .browser-address-bar {
+      background: #f1f3f4;
+      border-bottom: 1px solid #dadce0;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .browser-address-bar {
+      background: #202124;
+      border-bottom: 1px solid #3c4043;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-red { background: #ea4335; }
+    .dot-yellow { background: #fbbc05; }
+    .dot-green { background: #34a853; }
+
+    .browser-url {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: #5f6368;
+      flex: 1;
+      border: 1px solid #e8eaed;
+      text-align: center;
+      font-family: monospace;
+      user-select: none;
+    }
+
+    body.dark-mode .browser-url {
+      background: #2f3033;
+      color: #bdc1c6;
+      border: 1px solid #3c4043;
+    }
+
+    .browser-page {
+      flex: 1;
+      overflow-y: auto;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      position: relative;
+      transition: background 0.3s;
+      box-sizing: border-box;
+    }
+
+    body.dark-mode .browser-page {
+      background: #18191a;
+    }
+
+    /* Google Style Browser Page views */
+    .browser-view {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    #browser-home {
+      flex: 1;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .google-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(32px * var(--font-scale, 1));
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      user-select: none;
+    }
+
+    .g-blue { color: #4285F4; }
+    .g-red { color: #EA4335; }
+    .g-yellow { color: #FBBC05; }
+    .g-green { color: #34A853; }
+
+    .google-search-box {
+      width: 100%;
+      max-width: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input-wrapper {
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrapper input {
+      width: 100%;
+      padding: 7px 12px 7px 28px;
+      border-radius: 20px;
+      border: 1px solid #dadce0;
+      outline: none;
+      font-size: max(16px, calc(16px * var(--font-scale, 1)));
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 1px 4px rgba(32,33,36,0.08);
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    body.dark-mode .search-input-wrapper input {
+      border-color: #3c4043;
+      background: #303134;
+      color: #e8eaed;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .search-input-wrapper input:focus {
+      box-shadow: 0 2px 6px rgba(32,33,36,0.15);
+      border-color: #4285F4;
+    }
+
+    body.dark-mode .search-input-wrapper input:focus {
+      border-color: #8ab4f8;
+    }
+
+    .search-input-wrapper .search-icon {
+      position: absolute;
+      left: 10px;
+      font-size: calc(11px * var(--font-scale, 1));
+      color: #9aa0a6;
+    }
+
+    .search-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-buttons button {
+      background-color: #f8f9fa;
+      border: 1px solid #f8f9fa;
+      border-radius: 4px;
+      color: #3c4043;
+      font-family: inherit;
+      font-size: calc(11px * var(--font-scale, 1));
+      font-weight: 500;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    body.dark-mode .search-buttons button {
+      background-color: #303134;
+      border-color: #303134;
+      color: #e8eaed;
+    }
+
+    .search-buttons button:hover {
+      border-color: #dadce0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      background-color: #f1f3f4;
+    }
+
+    body.dark-mode .search-buttons button:hover {
+      background-color: #3c4043;
+      border-color: #5f6368;
+    }
+
+    /* Results View CSS */
+    #browser-results {
+      flex: 1;
+      height: 100%;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: calc(15px * var(--font-scale, 1));
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .search-input-wrapper-mini {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid #dadce0;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 1px 4px 1px 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    body.dark-mode .search-input-wrapper-mini {
+      border-color: #3c4043;
+      background: #303134;
+    }
+
+    .search-input-wrapper-mini input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: max(16px, calc(16px * var(--font-scale, 1)));
+      background: transparent;
+      color: #000000;
+      padding: 2px 0;
+    }
+
+    body.dark-mode .search-input-wrapper-mini input {
+      color: #e8eaed;
+    }
+
+    .btn-mini-search {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      padding: 2px 4px;
+      color: #5f6368;
+    }
+
+    body.dark-mode .btn-mini-search {
+      color: #bdc1c6;
+    }
+
+    .results-divider {
+      height: 1px;
+      background: #dadce0;
+      margin: 0 -12px 10px -12px;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .results-divider {
+      background: #3c4043;
+    }
+
+    .results-stats {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: #70757a;
+      padding: 0 12px 6px 12px;
+      margin-top: -4px;
+      font-family: 'Inter', sans-serif;
+      text-align: left;
+    }
+
+    body.dark-mode .results-stats {
+      color: #bdc1c6;
+    }
+
+    .results-content-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .results-footer-buttons {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #dadce0;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .results-footer-buttons {
+      border-color: #3c4043;
+    }
+
+    .btn-reset-results {
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      color: #3c4043;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    body.dark-mode .btn-reset-results {
+      background: #303134;
+      border-color: #5f6368;
+      color: #e8eaed;
+    }
+
+    .btn-reset-results:hover {
+      background: #e8eaed;
+      border-color: #dadce0;
+    }
+
+    body.dark-mode .btn-reset-results:hover {
+      background: #3c4043;
+    }
+
+    /* Result content states */
+    .search-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 120px;
+      text-align: center;
+      color: #5f6368;
+      font-size: calc(11px * var(--font-scale, 1));
+      gap: 8px;
+    }
+
+    body.dark-mode .search-loading {
+      color: #bdc1c6;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(66, 133, 244, 0.1);
+      border-top-color: #4285F4;
+      border-radius: 50%;
+      animation: spin 0.8s infinite linear;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-card {
+      animation: cardFadeIn 0.3s ease forwards;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-url {
+      font-size: max(11px, calc(11px * var(--font-scale, 1)));
+      color: #202124;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .result-url {
+      color: #bdc1c6;
+    }
+
+    .result-title {
+      font-size: calc(13px * var(--font-scale, 1));
+      color: #1a0dab;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    body.dark-mode .result-title {
+      color: #8ab4f8;
+    }
+
+    .result-title:hover {
+      text-decoration: underline;
+    }
+
+    .result-snippet {
+      font-size: calc(11px * var(--font-scale, 1));
+      color: #4d5156;
+      line-height: 1.4;
+    }
+
+    body.dark-mode .result-snippet {
+      color: #bdc1c6;
+    }
+
+    .result-snippet strong {
+      color: #202124;
+    }
+
+    body.dark-mode .result-snippet strong {
+      color: #ffffff;
+    }
+
+    .result-tips {
+      margin-top: 6px;
+      font-size: calc(10px * var(--font-scale, 1));
+      color: #4d5156;
+      background: #f8f9fa;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #e8eaed;
+      line-height: 1.4;
+    }
+
+    body.dark-mode .result-tips {
+      color: #bdc1c6;
+      background: #202124;
+      border-color: #3c4043;
+    }
+
+    .result-tips strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .result-tips ul {
+      margin: 0;
+      padding-left: 14px;
+    }
+
+    .result-tips li {
+      margin-bottom: 1px;
+    }
+
+    /* Shaking animation for invalid operations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.3s ease;
+    }
+
+    /* Searching state UI locks */
+    body.searching .btn-delete-item {
+      display: none;
+    }
+
+    body.searching #btn-add-data,
+    body.searching #new-data-input {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 500px) {
+      body {
+        overflow-y: auto;
+        height: auto;
+      }
+      .app-container {
+        height: auto;
+      }
+      .simulation-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 15px;
+      }
+      .column {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Speed Control Bar -->
+    <div class="control-panel">
+      <div class="control-title">
+        <span>🔍</span>
+        <span>Simulasi Linear Search</span>
+      </div>
+      
+      <div class="speed-controls">
+        <!-- Button pause with inline SVG -->
+        <button class="btn-control" id="speed-pause" onclick="togglePause()" title="Pause/Resume">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M6 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm4 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>
+          </svg>
+        </button>
+        
+        <!-- Speed Picker container -->
+        <div class="speed-picker-container">
+          <button class="btn-control" id="btn-speed-picker" onclick="toggleSpeedDropdown(event)" title="Atur Kecepatan">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.914.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/>
+              <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/>
+            </svg>
+            <span id="current-speed-label">1.0x</span>
+          </button>
+          
+          <div class="speed-dropdown-float" id="speed-dropdown-float">
+            <div class="speed-dropdown-title">Kecepatan: <span id="slider-speed-val">1.0x</span></div>
+            <input type="range" id="speed-slider" min="1" max="3" step="1" value="2" oninput="handleSliderChange(this.value)">
+            <div class="speed-ticks">
+              <span>0.5x</span>
+              <span>1.0x</span>
+              <span>2.0x</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Horizontal Equal Columns (Simulation Grid) -->
+    <div class="simulation-grid">
+      
+      <!-- Left Column: Search Terminal Log -->
+      <div class="column log-column">
+        <div class="column-header">
+          <h2>📜 Log Proses Pencarian</h2>
+        </div>
+        <div class="column-content">
+          <div id="log-container" class="log-container">
+            <div class="log-placeholder">
+              Log proses pencarian akan muncul di sini saat Anda melakukan pencarian pada mini website.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Column: Memory Stack (Linear Search Process visualization) -->
+      <div class="column memory-column">
+        <div class="column-header">
+          <h2>💾 Memori Stack (Data Array)</h2>
+          <span class="memory-count" id="memory-counter">0/10</span>
+        </div>
+        <div class="column-content">
+          <div class="add-data-form">
+            <input type="text" id="new-data-input" placeholder="Masukkan teks baru..." maxlength="15" onkeydown="handleAddKey(event)">
+            <button id="btn-add-data" onclick="addData()">+ Tambah</button>
+          </div>
+          <div id="memory-stack" class="memory-stack">
+            <!-- Rendered stack elements will appear here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Mini Website -->
+      <div class="column website-column">
+        <div class="column-header">
+          <h2>🌐 Mini Website</h2>
+        </div>
+        <div class="column-content website-wrapper">
+          <div class="mini-browser">
+            <!-- Browser Header -->
+            <div class="browser-address-bar">
+              <div class="browser-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="browser-url">www.giggle.com</div>
+            </div>
+            
+            <!-- Browser Page Frame -->
+            <div class="browser-page">
+              
+              <!-- Home View (Centered Google Style Search) -->
+              <div id="browser-home" class="browser-view">
+                <div class="google-logo">
+                  <span class="g-blue">G</span><span class="g-red">i</span><span class="g-yellow">g</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                </div>
+                <div class="google-search-box">
+                  <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input-home" placeholder="Cari sesuatu di Giggle..." onkeydown="handleSearchKey(event)">
+                  </div>
+                  <div class="search-buttons">
+                    <button id="btn-search-home" onclick="startSearchFlow('home')">Penelusuran Giggle</button>
+                    <button id="btn-reset-home" onclick="resetSearchFlow()">Reset Pencarian</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Results View (Google Style Search Results) -->
+              <div id="browser-results" class="browser-view" style="display: none;">
+                <div class="results-header">
+                  <div class="mini-logo" onclick="resetSearchFlow()">
+                    <span class="g-blue">G</span><span class="g-red">i</span><span class="g-yellow">g</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                  </div>
+                  <div class="search-input-wrapper-mini">
+                    <input type="text" id="search-input-results" placeholder="Cari..." onkeydown="handleSearchKey(event)">
+                    <button class="btn-mini-search" onclick="startSearchFlow('results')">🔍</button>
+                  </div>
+                </div>
+                
+                <div class="results-divider"></div>
+                
+                <div class="results-stats" id="results-stats"></div>
+                
+                <div id="results-content" class="results-content-area">
+                  <!-- Loading spinner / results cards will inject here -->
+                </div>
+                
+                <div class="results-footer-buttons">
+                  <button class="btn-reset-results" onclick="resetSearchFlow()">Reset Pencarian</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Default positive dataset words
+    const defaultWords = [
+      "Motivasi",
+      "Belajar",
+      "Inspirasi",
+      "Kreatif",
+      "Sukses",
+      "Disiplin",
+      "Fokus",
+      "Semangat",
+      "Sabar",
+      "Impian"
+    ];
+
+    let memoryData = [...defaultWords];
+    let isSearching = false;
+    let currentSpeed = 1;
+    let isPaused = false;
+    let searchId = 0;
+    let activeSearchId = 0;
+
+    // Sounds & parent confetti triggers
+    function playSound(name) {
+      if (window.parent && typeof window.parent.play === 'function') {
+        window.parent.play(name);
+      }
+    }
+
+    // Sound effects fallback when standalone
+    function triggerConfetti() {
+      if (window.parent && typeof window.parent.showConfetti === 'function') {
+        window.parent.showConfetti();
+      }
+    }
+
+    // HTML escape utility
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Synchronize parent class theme
+    function updateTheme() {
+      try {
+        if (window.parent && window.parent.document.body) {
+          const isDark = window.parent.document.body.classList.contains('dark-mode');
+          if (isDark) document.body.classList.add('dark-mode');
+          else document.body.classList.remove('dark-mode');
+        }
+      } catch (e) {}
+    }
+    updateTheme();
+    setInterval(updateTheme, 1000);
+
+    // Initial Stack render
+    function renderStack() {
+      const stackContainer = document.getElementById('memory-stack');
+      const counter = document.getElementById('memory-counter');
+      
+      counter.textContent = `${memoryData.length}/10`;
+      
+      const btnAdd = document.getElementById('btn-add-data');
+      const inputAdd = document.getElementById('new-data-input');
+      
+      if (memoryData.length >= 10) {
+        btnAdd.disabled = true;
+        inputAdd.disabled = true;
+        inputAdd.placeholder = "Memori penuh (Maks 10)";
+      } else {
+        btnAdd.disabled = false;
+        inputAdd.disabled = false;
+        inputAdd.placeholder = "Masukkan teks baru...";
+      }
+
+      if (memoryData.length === 0) {
+        stackContainer.innerHTML = `
+          <div class="stack-empty">
+            <p>Memori kosong.</p>
+            <button class="btn-restore-default" onclick="restoreDefaultWords()">Kembalikan Kata Default</button>
+          </div>
+        `;
+        return;
+      }
+
+      stackContainer.innerHTML = memoryData.map((val, i) => `
+        <div class="stack-item" id="stack-item-${i}">
+          <div class="stack-item-left">
+            <span class="stack-index">${i}</span>
+            <span class="stack-value" title="${escapeHtml(val)}">${escapeHtml(val)}</span>
+          </div>
+          <button class="btn-delete-item" onclick="deleteItem(${i})" title="Hapus data ini">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Add data handler
+    function addData() {
+      if (isSearching) return;
+      const input = document.getElementById('new-data-input');
+      const val = input.value.trim();
+      
+      if (!val) {
+        const parentForm = document.querySelector('.add-data-form');
+        parentForm.classList.add('shake');
+        setTimeout(() => parentForm.classList.remove('shake'), 400);
+        return;
+      }
+
+      if (memoryData.length >= 10) {
+        return;
+      }
+
+      memoryData.push(val);
+      input.value = "";
+      renderStack();
+      playSound('klik');
+      
+      // Auto scroll to the new bottom element in stack
+      const stack = document.getElementById('memory-stack');
+      stack.scrollTop = stack.scrollHeight;
+    }
+
+    function handleAddKey(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addData();
+      }
+    }
+
+    // Delete data handler
+    function deleteItem(index) {
+      if (isSearching) return;
+      memoryData.splice(index, 1);
+      renderStack();
+      playSound('klik');
+    }
+
+    // Restore defaults
+    function restoreDefaultWords() {
+      if (isSearching) return;
+      memoryData = [...defaultWords];
+      renderStack();
+      playSound('klik');
+    }
+
+    let totalSimulatedTime = 0;
+
+    // Speed adjustment handlers
+    function setSpeed(speedVal) {
+      currentSpeed = speedVal;
+      isPaused = false;
+      updateSpeedUI();
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      updateSpeedUI();
+      playSound('klik');
+    }
+
+    function updateSpeedUI() {
+      const pauseBtn = document.getElementById('speed-pause');
+      if (isPaused) {
+        pauseBtn.classList.add('active');
+      } else {
+        pauseBtn.classList.remove('active');
+      }
+
+      // Sync slider and labels
+      const slider = document.getElementById('speed-slider');
+      const label = document.getElementById('current-speed-label');
+      const sliderVal = document.getElementById('slider-speed-val');
+      
+      let sliderNumVal = 2;
+      if (currentSpeed === 0.5) sliderNumVal = 1;
+      else if (currentSpeed === 1) sliderNumVal = 2;
+      else if (currentSpeed === 2) sliderNumVal = 3;
+
+      if (slider) slider.value = sliderNumVal;
+      if (label) label.textContent = `${currentSpeed.toFixed(1)}x`;
+      if (sliderVal) sliderVal.textContent = `${currentSpeed.toFixed(1)}x`;
+    }
+
+    function handleSliderChange(val) {
+      let speed = 1;
+      if (val === '1') speed = 0.5;
+      else if (val === '2') speed = 1;
+      else if (val === '3') speed = 2;
+      
+      setSpeed(speed);
+      playSound('klik');
+    }
+
+    function toggleSpeedDropdown(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('speed-dropdown-float');
+      dropdown.classList.toggle('show');
+      playSound('klik');
+    }
+
+    // Close speed dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+      const container = document.querySelector('.speed-picker-container');
+      if (container && !container.contains(e.target)) {
+        const dropdown = document.getElementById('speed-dropdown-float');
+        if (dropdown) dropdown.classList.remove('show');
+      }
+    });
+
+    // Delayed loop step that supports cancel and speed change/pause
+    async function waitStep() {
+      let elapsed = 0;
+      const pollInterval = 50; 
+      
+      while (true) {
+        if (searchId !== activeSearchId) {
+          throw new Error("Cancelled");
+        }
+        
+        if (!isPaused) {
+          const stepDelay = 1000 / currentSpeed;
+          if (elapsed >= stepDelay) {
+            break;
+          }
+          elapsed += pollInterval;
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, pollInterval));
+      }
+    }
+
+    // Log terminal helper
+    function writeLog(text, type) {
+      const container = document.getElementById('log-container');
+      const placeholder = container.querySelector('.log-placeholder');
+      
+      if (placeholder) {
+        placeholder.remove();
+      }
+      
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      
+      let badgeText = '';
+      switch(type) {
+        case 'start': badgeText = 'cari'; break;
+        case 'checking': badgeText = 'info'; break;
+        case 'question': badgeText = 'tanya'; break;
+        case 'match-yes': badgeText = 'ya'; break;
+        case 'match-no': badgeText = 'tidak'; break;
+        case 'success': badgeText = 'sukses'; break;
+        case 'fail': badgeText = 'gagal'; break;
+      }
+      
+      // Plausible simulated duration in microseconds (µs)
+      let duration = 0;
+      if (isSearching) {
+        switch(type) {
+          case 'start':
+            duration = Math.floor(Math.random() * 10) + 20; // 20-30 µs
+            break;
+          case 'checking':
+            duration = Math.floor(Math.random() * 4) + 6;  // 6-10 µs
+            break;
+          case 'question':
+            duration = Math.floor(Math.random() * 3) + 3;  // 3-6 µs
+            break;
+          case 'match-yes':
+          case 'match-no':
+            duration = Math.floor(Math.random() * 3) + 4;  // 4-7 µs
+            break;
+          case 'success':
+          case 'fail':
+            duration = Math.floor(Math.random() * 8) + 12; // 12-20 µs
+            break;
+          default:
+            duration = 5;
+        }
+      }
+      
+      totalSimulatedTime += duration;
+      const timeStr = `+${duration} μs`;
+      
+      entry.innerHTML = `
+        <span class="log-badge badge-${type}">${badgeText}</span>
+        <span class="log-text">${escapeHtml(text)}</span>
+        <span class="log-time">${timeStr}</span>
+      `;
+      
+      container.prepend(entry);
+      container.scrollTop = 0;
+    }
+
+    // Visual helper to highlight stack items
+    function highlightStackItem(index, state) {
+      const item = document.getElementById(`stack-item-${index}`);
+      if (!item) return;
+      
+      item.classList.remove('checking', 'found', 'discarded');
+      if (state) {
+        item.classList.add(state);
+        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Keyboard navigation inside search bars
+    function handleSearchKey(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const homeView = document.getElementById('browser-home');
+        if (homeView.style.display !== 'none') {
+          startSearchFlow('home');
+        } else {
+          startSearchFlow('results');
+        }
+      }
+    }
+
+    // Start flow from either search views
+    function startSearchFlow(viewType) {
+      if (isSearching) return;
+      
+      const inputId = viewType === 'home' ? 'search-input-home' : 'search-input-results';
+      const inputEl = document.getElementById(inputId);
+      const query = inputEl.value.trim();
+      
+      if (!query) {
+        const wrapperClass = viewType === 'home' ? '.search-input-wrapper' : '.search-input-wrapper-mini';
+        const wrapper = document.querySelector(wrapperClass);
+        wrapper.classList.add('shake');
+        setTimeout(() => wrapper.classList.remove('shake'), 400);
+        return;
+      }
+
+      // Sync inputs across home/result views
+      document.getElementById('search-input-home').value = query;
+      document.getElementById('search-input-results').value = query;
+
+      runSearch(query);
+    }
+
+    // Main Linear Search Simulation logic
+    async function runSearch(query) {
+      isSearching = true;
+      document.body.classList.add('searching');
+
+      // Switch to results browser view
+      document.getElementById('browser-home').style.display = 'none';
+      document.getElementById('browser-results').style.display = 'flex';
+
+      // Set loading state in results content
+      const resultsContent = document.getElementById('results-content');
+      resultsContent.innerHTML = `
+        <div class="search-loading">
+          <div class="spinner"></div>
+          <p>Sedang memindai data...</p>
+        </div>
+      `;
+
+      // Reset logs and previous stack highlights
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = '';
+      renderStack(); 
+
+      // Reset stats
+      const statsEl = document.getElementById('results-stats');
+      if (statsEl) statsEl.innerHTML = '';
+
+      totalSimulatedTime = 0;
+
+      const mySearchId = ++searchId;
+      activeSearchId = mySearchId;
+
+      try {
+        // Step 1: Log "Cari: query"
+        writeLog(`Cari: ${query}`, 'start');
+        playSound('klik');
+        await waitStep();
+
+        let foundIndex = -1;
+
+        for (let i = 0; i < memoryData.length; i++) {
+          // Highlight active checking item
+          highlightStackItem(i, 'checking');
+
+          // Log: "Mengecek data ke-i"
+          writeLog(`Mengecek data ke-${i}`, 'checking');
+          playSound('klik');
+          await waitStep();
+
+          // Log: "Apakah nilai data[i] yang dicari?"
+          writeLog(`Apakah nilai data[${i}] yang dicari?`, 'question');
+          await waitStep();
+
+          // Perform case-insensitive match
+          const isMatch = memoryData[i].toLowerCase() === query.toLowerCase();
+
+          if (isMatch) {
+            writeLog("Benar", 'match-yes');
+            highlightStackItem(i, 'found');
+            foundIndex = i;
+            playSound('benar');
+            triggerConfetti();
+            await waitStep();
+            break;
+          } else {
+            writeLog("Bukan", 'match-no');
+            highlightStackItem(i, 'discarded');
+            playSound('klik');
+            await waitStep();
+          }
+        }
+
+        // Cancelled check
+        if (searchId !== mySearchId) return;
+
+        isSearching = false;
+        document.body.classList.remove('searching');
+
+        if (foundIndex !== -1) {
+          writeLog(`"${memoryData[foundIndex]}" ditemukan di data ke-${foundIndex}.`, 'success');
+          showSearchResults(true, query, foundIndex, totalSimulatedTime);
+        } else {
+          writeLog("String tidak ditemukan", 'fail');
+          showSearchResults(false, query, -1, totalSimulatedTime);
+          playSound('salah');
+        }
+
+      } catch (error) {
+        if (error.message !== "Cancelled") {
+          console.error(error);
+        }
+      }
+    }
+
+    // Render results cards in browser page
+    function showSearchResults(success, query, index = -1, totalTimeUs = 0) {
+      const resultsContent = document.getElementById('results-content');
+      const statsEl = document.getElementById('results-stats');
+      
+      const timeMs = (totalTimeUs / 1000).toFixed(3);
+
+      if (statsEl) {
+        if (success) {
+          statsEl.innerHTML = `Sekitar 1 hasil (${timeMs} ms)`;
+        } else {
+          statsEl.innerHTML = `0 hasil (${timeMs} ms)`;
+        }
+      }
+
+      if (success) {
+        resultsContent.innerHTML = `
+          <div class="result-card">
+            <div class="result-url">https://www.giggle.com/search?q=${encodeURIComponent(query)}</div>
+            <a href="#" class="result-title" onclick="event.preventDefault()">Data "${escapeHtml(memoryData[index])}" Ditemukan!</a>
+            <div class="result-snippet">
+              Kata kunci <strong>"${escapeHtml(query)}"</strong> berhasil ditemukan pada indeks ke-<strong>${index}</strong>. Proses perbandingan dihentikan.
+            </div>
+          </div>
+        `;
+      } else {
+        resultsContent.innerHTML = `
+          <div class="result-card">
+            <div class="result-url">https://www.giggle.com/search?q=${encodeURIComponent(query)}</div>
+            <div class="result-title" style="color: var(--error); cursor: default;">Data tidak ditemukan!</div>
+            <div class="result-snippet">
+              Pencarian untuk <strong>"${escapeHtml(query)}"</strong> tidak cocok dengan data memori. Linear Search memindai seluruh stack data dan tidak menemukan kecocokan.
+            </div>
+            <div class="result-tips">
+              <strong>Tips pencarian:</strong>
+              <ul>
+                <li>Pastikan ejaan sudah benar.</li>
+                <li>Coba gunakan kata positif seperti "Belajar" atau "Kreatif".</li>
+                <li>Tambahkan data baru ke memori di panel tengah.</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Reset search flow
+    function resetSearchFlow() {
+      searchId++; // Cancel current active search
+      isSearching = false;
+      document.body.classList.remove('searching');
+
+      // Clear search inputs
+      document.getElementById('search-input-home').value = "";
+      document.getElementById('search-input-results').value = "";
+
+      // Switch back to search home
+      document.getElementById('browser-results').style.display = 'none';
+      document.getElementById('browser-home').style.display = 'flex';
+
+      // Reset stack render to clear highlighting states
+      renderStack();
+
+      // Reset stats
+      const statsEl = document.getElementById('results-stats');
+      if (statsEl) statsEl.innerHTML = '';
+
+      // Reset logs to initial placeholder
+      const logContainer = document.getElementById('log-container');
+      logContainer.innerHTML = `
+        <div class="log-placeholder">
+          Log proses pencarian akan muncul di sini saat Anda melakukan pencarian pada mini website.
+        </div>
+      `;
+    }
+
+    // Initialize Stack view
+    renderStack();
+  </script>
+</body>
+</html>

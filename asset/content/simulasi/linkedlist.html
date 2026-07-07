@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Linked List</title>
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <style>
+    :root {
+      --primary: #0a3d62;
+      --accent: #f39c12;
+      --accent-tua: #e28207;
+      --tinta: #2d3436;
+      --bg-card: rgba(255, 255, 255, 0.55);
+      --garis: #dfe6e9;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --font-scale: 1;
+      --fs: var(--font-scale, 1);
+    }
+
+    body.dark-mode {
+      --primary: #82ccdd;
+      --accent: #fad390;
+      --accent-tua: #f6b93b;
+      --tinta: #f8f9fa;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --garis: #2f3640;
+      --success: #2ecc71;
+      --danger: #ff6b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      color: var(--tinta);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.embedded {
+      padding: 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 16px;
+      width: 100%;
+      height: 100vh;
+      padding: 10px 12px;
+      align-items: stretch;
+    }
+
+    body.embedded .sim-grid {
+      height: 100vh;
+      padding: 16px 20px;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── CENTER: LINKED LIST ANIMATION (2D STAGE) ── */
+    .panel-anim {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      width: 100%;
+      flex: 1;
+      /* Make the area larger! */
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .vessel {
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 61, 98, 0.02);
+      border: 1.5px dashed rgba(10, 61, 98, 0.12);
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .info {
+      width: 100%;
+      text-align: center;
+      padding: 6px 10px;
+      font-weight: 600;
+      font-size: calc(15px * var(--fs));
+      line-height: 1.3;
+      font-family: 'Outfit';
+      color: var(--tinta);
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info.s-err {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .info.s-ok {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* ── NODE & BADGES ── */
+    .ll-node {
+      position: absolute;
+      width: 80px;
+      height: 40px;
+      border-radius: 6px;
+      border: 2px solid var(--primary);
+      background: var(--bg-card);
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+      z-index: 10;
+      /* CSS transition creates smooth gliding movement! */
+      transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1), top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .node-data {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: calc(16px * var(--fs));
+      color: white;
+      border-right: 2px solid var(--primary);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .node-next {
+      width: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+
+    .pointer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 4px var(--accent);
+    }
+
+    .head-badge {
+      position: absolute;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #1e272e;
+      font-weight: 800;
+      font-family: 'Outfit';
+      font-size: max(11px, calc(12px * var(--fs)));
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+      user-select: none;
+      transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1), top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .null-badge {
+      position: absolute;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #e74c3c;
+      color: #fff;
+      font-weight: 800;
+      font-family: 'Outfit';
+      font-size: max(11px, calc(12px * var(--fs)));
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+      user-select: none;
+      transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1), top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── SVG CONNECTION OVERLAY ── */
+    #svgOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .arrow-line {
+      stroke: var(--primary);
+      stroke-width: 3;
+      fill: none;
+      transition: stroke-dasharray 0.3s;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes nodeInsert {
+      from {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes nodeDelete {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(0.1);
+      }
+    }
+
+    .ll-node.a-insert {
+      animation: nodeInsert 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .ll-node.a-delete {
+      animation: nodeDelete 0.5s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+      pointer-events: none;
+    }
+
+    /* ── LEFT: LOG ── */
+    .panel-log {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 90px;
+      /* Reduced to leave more space for animation! */
+      flex-shrink: 0;
+    }
+
+    .panel-log-title {
+      font-weight: 700;
+      font-size: calc(16px * var(--fs));
+      font-family: 'Outfit';
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      opacity: .6;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .panel-log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--garis) transparent;
+    }
+
+    .panel-log-list::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .panel-log-list::-webkit-scrollbar-thumb {
+      background: var(--garis);
+      border-radius: 2px;
+    }
+
+    .log-item {
+      font-weight: 500;
+      font-size: calc(14px * var(--fs));
+      line-height: 1.3;
+      font-family: 'Inter';
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      color: var(--tinta);
+      opacity: .85;
+      text-transform: lowercase;
+      word-break: break-word;
+      flex-shrink: 0;
+    }
+
+    .log-item.t-push {
+      border-left: 3px solid var(--success);
+    }
+
+    .log-item.t-pop {
+      border-left: 3px solid #6c5ce7;
+    }
+
+    .log-item.t-err {
+      border-left: 3px solid var(--danger);
+    }
+
+    .log-item.t-reset {
+      border-left: 3px solid var(--garis);
+    }
+
+    /* ── RIGHT: CONTROLS ── */
+    .panel-ctrl {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .cg {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cg-label {
+      font-weight: 700;
+      font-size: calc(15px * var(--fs));
+      font-family: 'Outfit';
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      opacity: .55;
+    }
+
+    .btn {
+      border: none;
+      height: 46px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: calc(18px * var(--fs));
+      font-family: 'Outfit';
+      transition: all .15s;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-push {
+      background: var(--accent);
+      color: #1e272e;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
+    }
+
+    .btn-push:hover:not(:disabled) {
+      background: var(--accent-tua);
+    }
+
+    .btn-pop {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: #fff;
+    }
+
+    .btn-pop:hover:not(:disabled) {
+      background: linear-gradient(135deg, #5b4cdb, #8c82fc);
+    }
+
+    .btn-rst {
+      background: var(--bg-card);
+      color: var(--tinta);
+      border: 1.5px solid var(--garis);
+      font-size: calc(16px * var(--fs));
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    .btn-rst:hover {
+      border-color: var(--primary);
+    }
+
+    .lim-box {
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lim-val {
+      font-weight: 800;
+      font-size: calc(20px * var(--fs));
+      font-family: 'Outfit';
+      color: var(--primary);
+    }
+
+    .lim-rng {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--garis);
+      outline: none;
+      cursor: pointer;
+      margin: 4px 0;
+    }
+
+    .lim-rng::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .lim-rng::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .cdiv {
+      height: 1px;
+      background: var(--garis);
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      25% {
+        transform: translateX(-4px)
+      }
+
+      75% {
+        transform: translateX(4px)
+      }
+    }
+
+    .shake {
+      animation: shake .3s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sim-grid">
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+      <!-- ANIMATION STAGE (2D SCATTERED AREA) -->
+      <div class="panel-anim">
+        <div class="vessel" id="vessel">
+          <svg id="svgOverlay">
+            <!-- Connector lines are dynamically rendered here -->
+          </svg>
+          <div class="head-badge" id="headBadge" style="left: 20px; top: 75px;">HEAD</div>
+          <div class="null-badge" id="nullBadge" style="left: 140px; top: 75px;">NULL</div>
+        </div>
+      </div>
+
+      <!-- INFO BOX -->
+      <div class="info" id="info">Berikanlah perintah!</div>
+
+      <!-- LOG BOX -->
+      <div class="panel-log">
+        <div class="panel-log-title">Riwayat</div>
+        <div class="panel-log-list" id="logList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (Controls Simplified) -->
+    <div class="panel-ctrl">
+      <div class="cg">
+        <div class="cg-label">Operasi</div>
+        <button class="btn btn-push" id="bTambah" onclick="tambah()">Tambah Node</button>
+        <button class="btn btn-pop" id="bHapus" onclick="hapus()">Hapus Node</button>
+      </div>
+      <div class="cdiv"></div>
+      <div class="cg">
+        <div class="cg-label">Limit Node</div>
+        <div class="lim-box">
+          <div class="lim-row">
+            <span style="font:600 max(11px, calc(13px * var(--fs))) 'Inter';opacity:.45">Maks.</span>
+            <span class="lim-val" id="limVal">4</span>
+          </div>
+          <input type="range" class="lim-rng" id="limRng" min="2" max="5" value="4" oninput="setLim(+this.value)">
+        </div>
+      </div>
+      <div class="cdiv"></div>
+      <div class="cg">
+        <button class="btn btn-rst" onclick="reset()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { f: '#e17055', s: '#c0392b', lc: '#fff' },
+      { f: '#0984e3', s: '#0652DD', lc: '#fff' },
+      { f: '#00b894', s: '#009975', lc: '#fff' },
+      { f: '#6c5ce7', s: '#5541d7', lc: '#fff' },
+      { f: '#fdcb6e', s: '#e4a832', lc: '#2d3436' },
+      { f: '#e84393', s: '#c0247a', lc: '#fff' },
+    ];
+    let list = [], lim = 4, busy = false, usedN = new Set(), nodeIdCounter = 0;
+    let animInterval = null;
+
+    const $v = id => document.getElementById(id);
+    const vessel = $v('vessel'), info = $v('info'), logList = $v('logList');
+    const limVal = $v('limVal'), limRng = $v('limRng');
+    const bTambah = $v('bTambah'), bHapus = $v('bHapus');
+    const svgOverlay = $v('svgOverlay');
+
+    function rn() {
+      if (usedN.size >= 99) usedN.clear();
+      let n;
+      do { n = Math.floor(Math.random() * 99) + 1 } while (usedN.has(n));
+      usedN.add(n);
+      return n;
+    }
+
+    function col(i) {
+      return COLORS[i % COLORS.length];
+    }
+
+    function sfx(n) {
+      try { if (window.parent && window.parent.play) window.parent.play(n) } catch (e) { }
+    }
+
+    function msg(t, c) {
+      info.textContent = t;
+      info.className = 'info' + (c ? ' s-' + c : '');
+    }
+
+    function log(t, c) {
+      const d = document.createElement('div');
+      d.className = 'log-item t-' + c;
+      d.textContent = t;
+      logList.prepend(d);
+      while (logList.children.length > 30) logList.lastChild.remove();
+    }
+
+    function lock(v) {
+      bTambah.disabled = v;
+      bHapus.disabled = v;
+    }
+
+    function getRandomY() {
+      const h = vessel.clientHeight || 180;
+      const min = 15;
+      const max = h - 55;
+      return min + Math.random() * (max - min);
+    }
+
+    function getX(i, total) {
+      const w = vessel.clientWidth || 530;
+      const startX = 100;
+      const endX = w - 180;
+      if (total <= 1) return startX + (endX - startX) / 2 - 40;
+      const step = (endX - startX) / (total - 1);
+      return startX + i * step;
+    }
+
+    function assignCoordinates() {
+      const activeNodes = list.filter(n => n.status !== 'deleting');
+      activeNodes.forEach((item, i) => {
+        item.x = getX(i, activeNodes.length);
+        if (item.y === undefined) {
+          item.y = getRandomY();
+        }
+      });
+    }
+
+    function mkEl(item, i) {
+      const c = col(item.id);
+      const el = document.createElement('div');
+      el.className = 'll-node';
+      if (item.status === 'inserting') el.classList.add('a-insert');
+      if (item.status === 'deleting') el.classList.add('a-delete');
+      el.style.borderColor = c.s;
+
+      el.innerHTML = `
+        <div class="node-data" style="background:${c.f}; color:${c.lc}; border-right-color:${c.s}">${item.n}</div>
+        <div class="node-next">
+          <div class="pointer-dot" style="background:${c.s}; box-shadow: 0 0 4px ${c.s}"></div>
+        </div>
+      `;
+      return el;
+    }
+
+    function drawLines() {
+      const containerRect = svgOverlay.getBoundingClientRect();
+      svgOverlay.innerHTML = `
+        <defs>
+          <marker id="arrow-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--primary)"></path>
+          </marker>
+        </defs>
+      `;
+
+      const activeNodes = list.filter(n => n.status !== 'deleting');
+      const hb = $v('headBadge');
+      const nb = $v('nullBadge');
+
+      if (activeNodes.length === 0) {
+        hb.style.left = '20px';
+        hb.style.top = '75px';
+        nb.style.left = '140px';
+        nb.style.top = '75px';
+
+        const hbRect = hb.getBoundingClientRect();
+        const nbRect = nb.getBoundingClientRect();
+
+        const x1 = hbRect.right - containerRect.left;
+        const y1 = hbRect.top - containerRect.top + hbRect.height / 2;
+        const x2 = nbRect.left - containerRect.left;
+        const y2 = nbRect.top - containerRect.top + nbRect.height / 2;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1 + '');
+        line.setAttribute('y1', y1 + '');
+        line.setAttribute('x2', x2 + '');
+        line.setAttribute('y2', y2 + '');
+        line.setAttribute('class', 'arrow-line');
+        line.setAttribute('marker-end', 'url(#arrow-head)');
+        svgOverlay.appendChild(line);
+      } else {
+        hb.style.left = '20px';
+        hb.style.top = '20px';
+
+        const lastNode = activeNodes[activeNodes.length - 1];
+        nb.style.left = (lastNode.x + 115) + 'px';
+        nb.style.top = (lastNode.y + 6) + 'px';
+
+        const hbRect = hb.getBoundingClientRect();
+        const nbRect = nb.getBoundingClientRect();
+        const firstNodeEl = $v('node-' + activeNodes[0].id);
+
+        if (firstNodeEl) {
+          const dataEl = firstNodeEl.querySelector('.node-data');
+          const dataRect = dataEl.getBoundingClientRect();
+
+          const x1 = hbRect.right - containerRect.left;
+          const y1 = hbRect.top - containerRect.top + hbRect.height / 2;
+          const x2 = dataRect.left - containerRect.left;
+          const y2 = dataRect.top - containerRect.top + dataRect.height / 2;
+
+          const lineHead = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          lineHead.setAttribute('x1', x1 + '');
+          lineHead.setAttribute('y1', y1 + '');
+          lineHead.setAttribute('x2', x2 + '');
+          lineHead.setAttribute('y2', y2 + '');
+          lineHead.setAttribute('class', 'arrow-line');
+          lineHead.setAttribute('marker-end', 'url(#arrow-head)');
+          svgOverlay.appendChild(lineHead);
+        }
+
+        for (let i = 0; i < activeNodes.length - 1; i++) {
+          const curr = activeNodes[i];
+          const nextNode = activeNodes[i + 1];
+
+          const currEl = $v('node-' + curr.id);
+          const nextEl = $v('node-' + nextNode.id);
+
+          if (currEl && nextEl) {
+            const dotEl = currEl.querySelector('.pointer-dot');
+            const nextDataEl = nextEl.querySelector('.node-data');
+
+            const dotRect = dotEl.getBoundingClientRect();
+            const nextDataRect = nextDataEl.getBoundingClientRect();
+
+            const x1 = dotRect.left - containerRect.left + dotRect.width / 2;
+            const y1 = dotRect.top - containerRect.top + dotRect.height / 2;
+            const x2 = nextDataRect.left - containerRect.left;
+            const y2 = nextDataRect.top - containerRect.top + nextDataRect.height / 2;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1 + '');
+            line.setAttribute('y1', y1 + '');
+            line.setAttribute('x2', x2 + '');
+            line.setAttribute('y2', y2 + '');
+            line.setAttribute('class', 'arrow-line');
+            line.setAttribute('marker-end', 'url(#arrow-head)');
+            svgOverlay.appendChild(line);
+          }
+        }
+
+        const lastEl = $v('node-' + lastNode.id);
+        if (lastEl) {
+          const dotEl = lastEl.querySelector('.pointer-dot');
+          const dotRect = dotEl.getBoundingClientRect();
+
+          const x1 = dotRect.left - containerRect.left + dotRect.width / 2;
+          const y1 = dotRect.top - containerRect.top + dotRect.height / 2;
+          const x2 = nbRect.left - containerRect.left;
+          const y2 = nbRect.top - containerRect.top + nbRect.height / 2;
+
+          const lineLast = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          lineLast.setAttribute('x1', x1 + '');
+          lineLast.setAttribute('y1', y1 + '');
+          lineLast.setAttribute('x2', x2 + '');
+          lineLast.setAttribute('y2', y2 + '');
+          lineLast.setAttribute('class', 'arrow-line');
+          lineLast.setAttribute('marker-end', 'url(#arrow-head)');
+          svgOverlay.appendChild(lineLast);
+        }
+      }
+    }
+
+    function startLineAnimation() {
+      if (animInterval) clearInterval(animInterval);
+      let start = Date.now();
+      animInterval = setInterval(() => {
+        drawLines();
+        if (Date.now() - start > 550) {
+          clearInterval(animInterval);
+          animInterval = null;
+          drawLines(); // Final precise placement
+        }
+      }, 1000 / 60); // 60fps
+    }
+
+    function render() {
+      assignCoordinates();
+
+      const existingEls = new Map();
+      vessel.querySelectorAll('.ll-node').forEach(el => {
+        existingEls.set(el.id, el);
+      });
+
+      list.forEach((item, i) => {
+        const id = 'node-' + item.id;
+        let el = existingEls.get(id);
+        if (!el) {
+          el = mkEl(item, i);
+          el.id = id;
+          vessel.appendChild(el);
+        } else {
+          if (item.status === 'deleting') el.classList.add('a-delete');
+          if (item.status === 'inserting') el.classList.add('a-insert');
+        }
+
+        // Positioning via CSS properties (gliding transition takes care of the movement)
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+
+        existingEls.delete(id);
+      });
+
+      // Clean up removed elements
+      existingEls.forEach(el => el.remove());
+
+      // Redraw connection lines smoothly during glide transition
+      startLineAnimation();
+    }
+
+    function setLim(v) {
+      lim = v;
+      limVal.textContent = v;
+      sfx('klik');
+      const activeNodes = list.filter(n => n.status !== 'deleting');
+      if (activeNodes.length > lim) {
+        // Cut list to limit
+        const activeKeep = activeNodes.slice(0, lim);
+        const deletingKeep = list.filter(n => n.status === 'deleting');
+        list = [...activeKeep, ...deletingKeep];
+        render();
+        msg('Limit diubah, elemen dipotong.', 'err');
+        log('limit → ' + lim + ', dipotong', 'err');
+      }
+    }
+
+    function tambah() {
+      if (busy) return;
+      const activeCount = list.filter(n => n.status !== 'deleting').length;
+      if (activeCount >= lim) {
+        msg('Linked List penuh!', 'err');
+        sfx('salah');
+        vessel.classList.add('shake');
+        setTimeout(() => vessel.classList.remove('shake'), 300);
+        return;
+      }
+      busy = true; lock(true); sfx('klik');
+      const n = rn();
+
+      const item = { id: nodeIdCounter++, n: n, status: 'inserting' };
+      list.push(item);
+      render();
+
+      msg('Simpul baru (' + n + ') ditambahkan ke memori.', 'ok');
+      log('tambah() → simpul ' + n + ' ditambahkan', 'push');
+
+      setTimeout(() => {
+        delete item.status;
+        render();
+        busy = false;
+        lock(false);
+      }, 500);
+    }
+
+    function hapus() {
+      if (busy) return;
+      const activeNodes = list.filter(n => n.status !== 'deleting');
+      if (activeNodes.length === 0) {
+        msg('Linked List kosong!', 'err');
+        sfx('salah');
+        vessel.classList.add('shake');
+        setTimeout(() => vessel.classList.remove('shake'), 300);
+        return;
+      }
+      busy = true; lock(true); sfx('klik');
+      const target = activeNodes[0];
+
+      // Visual disconnect: mark deleting
+      target.status = 'deleting';
+
+      // Instantly redirects arrows between the remaining active nodes!
+      render();
+
+      msg('Simpul (' + target.n + ') dihapus dari memori.', 'ok');
+      log('hapus() → simpul ' + target.n + ' dihapus', 'pop');
+
+      setTimeout(() => {
+        const idx = list.indexOf(target);
+        if (idx > -1) list.splice(idx, 1);
+        render();
+        busy = false;
+        lock(false);
+      }, 500);
+    }
+
+    function reset() {
+      if (busy) return;
+      sfx('klik');
+      list = [];
+      usedN.clear();
+      logList.innerHTML = '';
+      render();
+      msg('Berikanlah perintah!');
+    }
+
+    // Initial render
+    render();
+
+    // Redraw on window resize to ensure lines stay aligned
+    window.addEventListener('resize', () => {
+      render();
+    });
+
+    // Theme sync
+    function syncTheme() {
+      try {
+        if (window.parent && window.parent.document && window.parent.document.body) {
+          const isDark = window.parent.document.body.classList.contains('dark-mode');
+          document.body.classList.toggle('dark-mode', isDark);
+        }
+      } catch (e) { }
+    }
+    syncTheme();
+    setInterval(syncTheme, 500);
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'theme') {
+        document.body.classList.toggle('dark-mode', e.data.dark);
+      }
+    });
+  </script>
+</body>
+
+</html>

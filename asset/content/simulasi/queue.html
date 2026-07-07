@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Queue</title>
+  <link rel="stylesheet" href="../../css/fonts.css">
+  <style>
+    :root {
+      --primary: #0a3d62;
+      --accent: #f39c12;
+      --accent-tua: #e28207;
+      --tinta: #2d3436;
+      --bg-card: rgba(255, 255, 255, 0.55);
+      --garis: #dfe6e9;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --font-scale: 1;
+      --fs: var(--font-scale, 1);
+    }
+
+    body.dark-mode {
+      --primary: #82ccdd;
+      --accent: #fad390;
+      --accent-tua: #f6b93b;
+      --tinta: #f8f9fa;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --garis: #2f3640;
+      --success: #2ecc71;
+      --danger: #ff6b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      color: var(--tinta);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.embedded {
+      padding: 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 16px;
+      width: 100%;
+      height: 350px;
+      padding: 10px 12px;
+      align-items: stretch;
+    }
+
+    body.embedded .sim-grid {
+      height: 100vh;
+      padding: 16px 20px;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── CENTER: QUEUE ANIMATION (BRIDGE) ── */
+    .panel-anim {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      width: 100%;
+      height: 130px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .vessel {
+      width: 100%;
+      height: 80px;
+      border-top: 4px solid var(--primary);
+      border-bottom: 4px solid var(--primary);
+      background: rgba(10, 61, 98, 0.03);
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .gate {
+      position: absolute;
+      left: 60px;
+      top: -4px;
+      width: 8px;
+      height: calc(100% + 8px);
+      background: var(--danger);
+      border-radius: 4px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s;
+      z-index: 10;
+    }
+
+    .gate.open {
+      transform: translateY(-100%);
+      background: var(--success);
+    }
+
+    .vessel .lim {
+      position: absolute;
+      width: 2px;
+      height: 100%;
+      border-left: 2px dashed var(--danger);
+      opacity: 0.5;
+      transition: left 0.3s ease;
+      z-index: 5;
+    }
+
+    .vessel .lim::after {
+      content: 'LIMIT';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font: 800 max(11px, calc(10px * var(--fs))) 'Outfit';
+      color: var(--danger);
+      letter-spacing: 1px;
+    }
+
+    .vessel .hint {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: 600;
+      font-size: calc(20px * var(--fs));
+      font-family: 'Outfit';
+      opacity: .22;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .info {
+      width: 100%;
+      text-align: center;
+      padding: 6px 10px;
+      font-weight: 600;
+      font-size: calc(16px * var(--fs));
+      line-height: 1.3;
+      font-family: 'Outfit';
+      color: var(--tinta);
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info.s-err {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .info.s-ok {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* ── QUEUE ELEMENT ── */
+    .q-el {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: calc(18px * var(--fs));
+      color: white;
+      position: absolute;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+      transition: left 0.4s ease-out, opacity 0.4s ease-out;
+      z-index: 4;
+    }
+
+    /* ── LEFT: LOG ── */
+    .panel-log {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .panel-log-title {
+      font-weight: 700;
+      font-size: calc(18px * var(--fs));
+      font-family: 'Outfit';
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      opacity: .6;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .panel-log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--garis) transparent;
+    }
+
+    .panel-log-list::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .panel-log-list::-webkit-scrollbar-thumb {
+      background: var(--garis);
+      border-radius: 2px;
+    }
+
+    .log-item {
+      font-weight: 500;
+      font-size: calc(15px * var(--fs));
+      line-height: 1.3;
+      font-family: 'Inter';
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      color: var(--tinta);
+      opacity: .85;
+      text-transform: lowercase;
+      word-break: break-word;
+      flex-shrink: 0;
+    }
+
+    .log-item.t-push {
+      border-left: 3px solid var(--success);
+    }
+
+    .log-item.t-pop {
+      border-left: 3px solid #6c5ce7;
+    }
+
+    .log-item.t-err {
+      border-left: 3px solid var(--danger);
+    }
+
+    .log-item.t-reset {
+      border-left: 3px solid var(--garis);
+    }
+
+    /* ── RIGHT: CONTROLS ── */
+    .panel-ctrl {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .cg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cg-label {
+      font-weight: 700;
+      font-size: calc(15px * var(--fs));
+      font-family: 'Outfit';
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      opacity: .55;
+    }
+
+    .btn {
+      border: none;
+      height: 52px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: calc(20px * var(--fs));
+      font-family: 'Outfit';
+      transition: all .15s;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-push {
+      background: var(--accent);
+      color: #1e272e;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
+    }
+
+    .btn-push:hover:not(:disabled) {
+      background: var(--accent-tua);
+    }
+
+    .btn-pop {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: #fff;
+    }
+
+    .btn-pop:hover:not(:disabled) {
+      background: linear-gradient(135deg, #5b4cdb, #8c82fc);
+    }
+
+    .btn-rst {
+      background: var(--bg-card);
+      color: var(--tinta);
+      border: 1.5px solid var(--garis);
+      font-size: calc(18px * var(--fs));
+      height: 46px;
+    }
+
+    .btn-rst:hover {
+      border-color: var(--primary);
+    }
+
+    .lim-box {
+      background: var(--bg-card);
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lim-val {
+      font-weight: 800;
+      font-size: calc(24px * var(--fs));
+      font-family: 'Outfit';
+      color: var(--primary);
+    }
+
+    .lim-rng {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--garis);
+      outline: none;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    .lim-rng::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .lim-rng::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .cdiv {
+      height: 1px;
+      background: var(--garis);
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      25% {
+        transform: translateX(-4px)
+      }
+
+      75% {
+        transform: translateX(4px)
+      }
+    }
+
+    .shake {
+      animation: shake .3s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sim-grid">
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+      <!-- ANIMATION Bridge -->
+      <div class="panel-anim">
+        <div class="vessel" id="vessel">
+          <div class="gate" id="gate"></div>
+          <div class="lim" id="limLine"></div>
+          <div class="hint" id="hint">Antrean Kosong</div>
+        </div>
+      </div>
+
+      <!-- INFO Box (Current Command) -->
+      <div class="info" id="info">Berikanlah perintah!</div>
+
+      <!-- LOG Box (History of Commands) -->
+      <div class="panel-log">
+        <div class="panel-log-title">Riwayat</div>
+        <div class="panel-log-list" id="logList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (Controls) -->
+    <div class="panel-ctrl">
+      <div class="cg">
+        <div class="cg-label">Operasi</div>
+        <button class="btn btn-push" id="bPush" onclick="enqueue()">▶ Masuk</button>
+        <button class="btn btn-pop" id="bPop" onclick="dequeue()">◀ Keluar</button>
+      </div>
+      <div class="cdiv"></div>
+      <div class="cg">
+        <div class="cg-label">Limit</div>
+        <div class="lim-box">
+          <div class="lim-row">
+            <span style="font:600 calc(15px * var(--fs)) 'Inter';opacity:.45">Maks.</span>
+            <span class="lim-val" id="limVal">5</span>
+          </div>
+          <input type="range" class="lim-rng" id="limRng" min="2" max="7" value="5" oninput="setLim(+this.value)">
+        </div>
+      </div>
+      <div class="cdiv"></div>
+      <div class="cg">
+        <button class="btn btn-rst" onclick="reset()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { f: '#e17055', s: '#c0392b', b: '#a83226' },
+      { f: '#0984e3', s: '#0652DD', b: '#044bb5' },
+      { f: '#00b894', s: '#009975', b: '#007d60' },
+      { f: '#6c5ce7', s: '#5541d7', b: '#4834b8' },
+      { f: '#fdcb6e', s: '#e4a832', b: '#c9922a', lc: '#2d3436' },
+      { f: '#e84393', s: '#c0247a', b: '#a31e68' },
+    ];
+    let stk = [], lim = 5, busy = false, usedN = new Set();
+
+    const $v = id => document.getElementById(id);
+    const vessel = $v('vessel'), hint = $v('hint'), info = $v('info');
+    const limLine = $v('limLine'), limVal = $v('limVal');
+    const bPush = $v('bPush'), bPop = $v('bPop'), logList = $v('logList');
+
+    function rn() { if (usedN.size >= 99) usedN.clear(); let n; do { n = Math.floor(Math.random() * 99) + 1 } while (usedN.has(n)); usedN.add(n); return n; }
+    function col(i) { return COLORS[i % COLORS.length]; }
+    function sfx(n) { try { if (window.parent && window.parent.play) window.parent.play(n) } catch (e) { } }
+    function msg(t, c) { info.textContent = t; info.className = 'info' + (c ? ' s-' + c : ''); }
+    function log(t, c) { const d = document.createElement('div'); d.className = 'log-item t-' + c; d.textContent = t; logList.prepend(d); while (logList.children.length > 30) logList.lastChild.remove(); }
+    function lock(v) { bPush.disabled = v; bPop.disabled = v; }
+
+    function updLim() {
+      if (lim <= 0) { limLine.style.display = 'none'; return; }
+      limLine.style.display = '';
+      limLine.style.left = (80 + lim * 58) + 'px';
+    }
+
+    function mkEl(item, i) {
+      const c = col(i), el = document.createElement('div');
+      el.className = 'q-el';
+      el.style.backgroundColor = c.f;
+      el.style.color = c.lc || '#fff';
+      el.innerHTML = `<span>${item.n}</span>`;
+      return el;
+    }
+
+    function render() {
+      vessel.querySelectorAll('.q-el').forEach(e => e.remove());
+      hint.style.display = stk.length ? 'none' : 'block';
+      stk.forEach((item, i) => {
+        const el = mkEl(item, i);
+        el.style.left = (80 + i * 58) + 'px';
+        vessel.appendChild(el);
+      });
+      updLim();
+    }
+
+    function setLim(v) {
+      lim = v; limVal.textContent = v; updLim(); sfx('klik');
+      if (stk.length > lim) { stk = stk.slice(0, lim); render(); msg('Limit diubah, elemen dipotong.', 'err'); log('limit→' + lim + ', dipotong', 'err'); }
+    }
+
+    function enqueue() {
+      if (busy) return;
+      if (stk.length >= lim) {
+        msg('Antrean penuh!', 'err');
+        sfx('salah');
+        vessel.classList.add('shake');
+        setTimeout(() => vessel.classList.remove('shake'), 300);
+        return;
+      }
+      busy = true; lock(true); sfx('klik');
+      const n = rn();
+      stk.push({ n });
+      hint.style.display = 'none';
+      const el = mkEl({ n }, stk.length - 1);
+      el.style.opacity = '0';
+      el.style.left = '100%';
+      vessel.appendChild(el);
+
+      // Reflow
+      el.offsetHeight;
+
+      // Transition in
+      el.style.opacity = '1';
+      el.style.left = (80 + (stk.length - 1) * 58) + 'px';
+
+      msg('Elemen ' + n + ' masuk ke antrean.', 'ok');
+      log('Elemen ' + n + ' masuk ke antrean.', 'push');
+
+      setTimeout(() => {
+        busy = false;
+        lock(false);
+      }, 450);
+    }
+
+    function dequeue() {
+      if (busy) return;
+      if (!stk.length) {
+        msg('Antrean kosong!', 'err');
+        sfx('salah');
+        vessel.classList.add('shake');
+        setTimeout(() => vessel.classList.remove('shake'), 300);
+        return;
+      }
+      busy = true; lock(true); sfx('klik');
+      const served = stk[0];
+      const els = vessel.querySelectorAll('.q-el');
+      const frontEl = els[0];
+
+      // Open gate
+      const gate = $v('gate');
+      gate.classList.add('open');
+
+      // Animate exit to the left
+      frontEl.style.left = '0px';
+      frontEl.style.opacity = '0';
+
+      // Move other elements forward
+      for (let i = 1; i < els.length; i++) {
+        els[i].style.left = (80 + (i - 1) * 58) + 'px';
+      }
+
+      msg('Elemen ' + served.n + ' keluar dari antrean.', 'ok');
+      log('Elemen ' + served.n + ' keluar dari antrean.', 'pop');
+
+      setTimeout(() => {
+        frontEl.remove();
+        stk.shift();
+        render();
+        gate.classList.remove('open');
+        busy = false;
+        lock(false);
+      }, 450);
+    }
+
+    function reset() {
+      if (busy) return; sfx('klik'); stk = []; usedN.clear(); logList.innerHTML = ''; render(); msg('Berikanlah perintah!');
+    }
+
+    render(); updLim();
+
+    // Theme sync
+    function syncTheme() {
+      try {
+        if (window.parent && window.parent.document && window.parent.document.body) {
+          const isDark = window.parent.document.body.classList.contains('dark-mode');
+          document.body.classList.toggle('dark-mode', isDark);
+        }
+      } catch (e) { }
+    }
+    syncTheme();
+    setInterval(syncTheme, 500);
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'theme') {
+        document.body.classList.toggle('dark-mode', e.data.dark);
+      }
+    });
+  </script>
+</body>
+
+</html>
